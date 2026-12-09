@@ -3,7 +3,7 @@
         <title>Repo Creator</title>
     </head>
     <body>
-        <button onclick="window.location.href='index.html'">Back to Home</button>
+        <button onclick="window.location.href='../../index.html'">Back to Home</button>
         <h1>Create Repository</h1>
         <form>
             <p>Repository Name:</p>
@@ -21,7 +21,7 @@
         </form>
 
         <script>
-            function handleFormSubmit(event) {
+            async function handleFormSubmit(event) {
                 event.preventDefault(); // Prevent the default form submission
                 const repoName = document.getElementById('repo_name').value;
                 const repoDesc = document.getElementById('repo_desc').value;
@@ -31,7 +31,7 @@
 
                 // Send the data to the server using fetch
                 try {
-                    fetch("http://127.0.0.1:5000/api/create-repo", {
+                    const response = await fetch("http://127.0.0.1:5000/api/create-repo", {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json"
@@ -41,13 +41,17 @@
                             repo_desc: repoDesc,
                             visibility: repoVis
                         })
-                    })
+                    }).json();
+                    if (!response.ok) {
+                        alert("Error creating repository: " + response.error);
+                    }
                 } catch (error) {
                     console.error("Error creating repository:", error);
+                } finally {
+                    document.getElementById('repo_name').value = '';
+                    document.getElementById('repo_desc').value = '';
+                    document.getElementById('create_repo_btn').disabled = false;
                 }
-                docuemnt.getElementById('repo_name').value = '';
-                document.getElementById('repo_desc').value = '';
-                document.getElementById('create_repo_btn').disabled = false; // Re-enable the button after submission
             }
             document.querySelector('form').addEventListener('submit', handleFormSubmit);
         </script>

@@ -23,6 +23,8 @@ def create_repo():
             ], check=True, capture_output=True, text=True)
             repo_url = result.stdout.strip()
         except subprocess.CalledProcessError as e:
+            if 'already exists' in e.stderr:
+                return {'error': 'Repository already exists'}, 400
             return {'error': str(e)}, 500
 
         # repo is created, now clone
