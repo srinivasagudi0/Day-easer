@@ -9,14 +9,15 @@
             <p>Repository Name:</p>
             <input type="text" name="repo_name" placeholder="Repository Name" required>
             <p>Description:</p>
-            <input type="text" name="repo_description" placeholder="Repository Description">
+            <input type="text" name="repo_description" placeholder="Repository Description" required>
             <p>Visibility:</p>
-            <select name="repo_visibility">
+            <select name="repo_visibility" required>
                 <option value="public">Public</option>
                 <option value="private">Private</option>
             </select>
             <br/>
             <input type="submit" value="Create Repository">
+            <p>Where to clone this repo will be asked after creation.</p>
         </form>
     </body>
 </html>

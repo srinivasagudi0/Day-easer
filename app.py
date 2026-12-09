@@ -1,5 +1,6 @@
-from flask import Flask
+from flask import Flask, request
 import flask_cors
+import subprocess
 
 app = Flask(__name__)
 flask_cors.CORS(app)
@@ -7,6 +8,34 @@ flask_cors.CORS(app)
 @app.route('/api/health')
 def health():
     return 'OK', 200
+
+@app.route('/api/create-repo', methods=['POST'])
+def create_repo():
+    data = request.get_json()
+    repo_name = data.get('repo_name')
+    repo_desc = data.get('repo_desc')
+    visibility = data.get('visibility')
+    # lets see how to usegit in python 
+    try:
+        result = subprocess.run([
+            'gh', 'repo', 'create', repo_name, '--description', repo_desc, '--public' if visibility == 'public' else '--private'
+        ], check=True, capture_output=True, text=True)
+        repo_url = result.stdout.strip()
+    except subprocess.CalledProcessError as e:
+        return {'error': str(e)}, 500
+
+    # repo is created, now clone
+    loacation = subprocess.run(['osascript', '-e', 'POSIX path of (choose folder)'], text=True, capture_output=True)
+    if loacation.returncode == 0:
+        clone_path = loacation.stdout.strip()
+        try:
+            subprocess.run(['git', 'clone', repo_url, clone_path], check=True)
+        except subprocess.CalledProcessError as e:
+            return {'error': str(e)}, 500
+    else:
+        return {'error': 'Failed to choose folder'}, 500
+
+    return {'message': 'Repository created and cloned successfully', 'repo_url': repo_url, 'clone_path': clone_path}, 200
 
 if __name__ == '__main__':
     app.run()
