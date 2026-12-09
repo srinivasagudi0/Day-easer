@@ -18,6 +18,12 @@ def create_repo():
         visibility = data.get('visibility')
         # lets see how to usegit in python 
         try:
+            auth = subprocess.run(['gh', 'auth', 'status'], check=True, capture_output=True, text=True)
+            if auth.returncode != 0:
+                return {'error': 'GitHub CLI is not authenticated. Please run "gh auth login" in your terminal.'}, 401
+        except subprocess.CalledProcessError:
+            return {'error': 'GitHub CLI is not authenticated. Please run "gh auth login" in your terminal.'}, 401
+
             result = subprocess.run([
                 'gh', 'repo', 'create', repo_name, '--description', repo_desc, '--public' if visibility == 'public' else '--private'
             ], check=True, capture_output=True, text=True)
