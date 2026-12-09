@@ -7,17 +7,32 @@
         <h1>Create Repository</h1>
         <form>
             <p>Repository Name:</p>
-            <input type="text" name="repo_name" placeholder="Repository Name" required>
+            <input type="text" name="repo_name" placeholder="Repository Name" required id="repo_name">
             <p>Description:</p>
-            <input type="text" name="repo_description" placeholder="Repository Description" required>
+            <input type="text" name="repo_description" placeholder="Repository Description" required id="repo_desc">
             <p>Visibility:</p>
-            <select name="repo_visibility" required>
+            <select name="repo_visibility" required id="repo_vis">
                 <option value="public">Public</option>
                 <option value="private">Private</option>
             </select>
             <br/>
-            <input type="submit" value="Create Repository">
+            <input type="submit" value="Create Repository" id="create_repo_btn">
             <p>Where to clone this repo will be asked after creation.</p>
         </form>
+
+        <script>
+            function handleFormSubmit(event) {
+                event.preventDefault(); // Prevent the default form submission
+                const repoName = document.getElementById('repo_name').value;
+                const repoDesc = document.getElementById('repo_desc').value;
+                const repoVis = document.getElementById('repo_vis').value;
+
+                console.log('Repository Name:', repoName);
+                console.log('Repository Description:', repoDesc);
+                console.log('Repository Visibility:', repoVis);
+                document.querySelector('form').reset();
+            }
+            document.querySelector('form').addEventListener('submit', handleFormSubmit);
+        </script>
     </body>
 </html>
