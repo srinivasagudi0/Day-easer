@@ -1,8 +1,10 @@
 from flask import Flask
+import flask_cors
 
 app = Flask(__name__)
+flask_cors.CORS(app)
 
-@app.route('/')
+@app.route('/api/health')
 def health():
     return 'OK', 200
 
