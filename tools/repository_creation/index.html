@@ -27,10 +27,23 @@
                 const repoDesc = document.getElementById('repo_desc').value;
                 const repoVis = document.getElementById('repo_vis').value;
 
-                console.log('Repository Name:', repoName);
-                console.log('Repository Description:', repoDesc);
-                console.log('Repository Visibility:', repoVis);
-                document.querySelector('form').reset();
+                
+                // Send the data to the server using fetch
+                try {
+                    fetch("http://127.0.0.1:5000/api/create-repo", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            name: repoName,
+                            description: repoDesc,
+                            visibility: repoVis
+                        })
+                    })
+                } catch (error) {
+                    console.error("Error creating repository:", error);
+                }
             }
             document.querySelector('form').addEventListener('submit', handleFormSubmit);
         </script>
