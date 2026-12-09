@@ -30,7 +30,7 @@ def create_repo():
         if loacation.returncode == 0:
             clone_path = loacation.stdout.strip()
             try:
-                subprocess.run(['git', 'clone', repo_url, clone_path], check=True)
+                subprocess.run(['git', 'clone', repo_url], cwd=clone_path, check=True)
             except subprocess.CalledProcessError as e:
                 return {'error': str(e)}, 500
         else:

@@ -26,8 +26,9 @@
                 const repoName = document.getElementById('repo_name').value;
                 const repoDesc = document.getElementById('repo_desc').value;
                 const repoVis = document.getElementById('repo_vis').value;
-
                 
+                document.getElementById('create_repo_btn').disabled = true; // Disable the button to prevent multiple submissions
+
                 // Send the data to the server using fetch
                 try {
                     fetch("http://127.0.0.1:5000/api/create-repo", {
@@ -36,14 +37,17 @@
                             "Content-Type": "application/json"
                         },
                         body: JSON.stringify({
-                            name: repoName,
-                            description: repoDesc,
+                            repo_name: repoName,
+                            repo_desc: repoDesc,
                             visibility: repoVis
                         })
                     })
                 } catch (error) {
                     console.error("Error creating repository:", error);
                 }
+                docuemnt.getElementById('repo_name').value = '';
+                document.getElementById('repo_desc').value = '';
+                document.getElementById('create_repo_btn').disabled = false; // Re-enable the button after submission
             }
             document.querySelector('form').addEventListener('submit', handleFormSubmit);
         </script>
