@@ -6,3 +6,5 @@ app = Flask(__name__)
 def health():
     return 'OK', 200
 
+if __name__ == '__main__':
+    app.run()
