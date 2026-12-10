@@ -81,21 +81,32 @@ def get_conversations():
     return conversations
 
 def get_unread_messages(channel_id):
-    response = client.conversations_info(channel=channel_id)
-    channel = response["channel"]
-    last_read = channel.get("last_read")
+    for attempt in range(3):
+        try:
+            response = client.conversations_info(
+                channel=channel_id
+            )
 
-    if not last_read:
-        return None
+            channel = response["channel"]
+            last_read = channel.get("last_read")
 
-    response = client.conversations_history(
-        channel=channel_id,
-        oldest=last_read,
-        inclusive=False,
-        limit=200
-    )
+            if not last_read:
+                return None
 
-    return response.get("messages", [])
+            response = client.conversations_history(
+                channel=channel_id,
+                oldest=last_read,
+                inclusive=False,
+                limit=50
+            )
+
+            return response.get("messages", [])
+
+        except (IncompleteRead, TimeoutError):
+            if attempt == 2:
+                raise
+
+            time.sleep(2 ** attempt)
 
 def print_unread_messages():
     number = 1 #of unread messages
