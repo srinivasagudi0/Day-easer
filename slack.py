@@ -11,7 +11,17 @@ response = client.auth_test()
 
 def get_user_name(user_id):
     response = client.users_info(user=user_id)  
-    return response["user"]["real_name"]
+    user = response.get("user", {})
+    profile = user.get("profile", {})
+
+    return (
+        profile.get("display_name")
+        or user.get('real_name')
+        or profile.get("real_name")
+        or user.get("name")
+        or user_id
+    )
+
 
 
 def get_conversations():
