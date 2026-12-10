@@ -2,6 +2,7 @@ from flask import Flask, request
 import flask_cors
 import subprocess
 from slack import print_unread_messages
+from pathlib import Path
 
 app = Flask(__name__)
 flask_cors.CORS(app)
@@ -52,6 +53,19 @@ def create_repo():
 @app.route('/api/slack/unread')
 def slack_unread():
     return {'messages': print_unread_messages()}
+
+def get_app():
+    folder = [
+        Path("Applications"),
+        Path("System/Applications"),
+        Path("System/Appplications/Utilities"),
+        Path.home() / "Applications"
+    ]
+    apps = {}
+    for folder in folder:
+        for app in folder.glob("*.app"):
+            apps[app.stem] = str(app)
+    return apps
 
 if __name__ == '__main__':
     app.run()
