@@ -72,5 +72,22 @@ def get_conversations():
 
     return conversations
 
+def get_unread_messages(channel_id):
+    response = client.conversations_info(channel=channel_id)
+    channel = response["channel"]
+    last_read = channel.get("last_read")
+
+    if not last_read:
+        return None
+
+    response = client.conversations_history(
+        channel=channel_id,
+        oldest=last_read,
+        inclusive=False,
+        limit=50
+    )
+
+    return response.get("messages", [])
+
 
 get_conversations()
