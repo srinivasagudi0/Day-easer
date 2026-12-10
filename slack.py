@@ -111,12 +111,12 @@ def print_unread_messages():
                 "channel_id": conversation["id"],
                 "type": conversation["kind"],
                 "text": message.get("text"),
-                "sender": message.get("user")
+                "sender": get_user_name(message.get("user")),
                 "ts": message.get("ts") # timestamp of the message
             })
             number += 1
 
-        return inbox
+    return inbox
 
 
 if __name__ == "__main__":

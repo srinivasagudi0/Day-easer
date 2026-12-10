@@ -1,6 +1,7 @@
 from flask import Flask, request
 import flask_cors
 import subprocess
+from slack import print_unread_messages
 
 app = Flask(__name__)
 flask_cors.CORS(app)
@@ -47,6 +48,10 @@ def create_repo():
         return {'message': 'Repository created and cloned successfully', 'repo_url': repo_url, 'clone_path': clone_path}, 200
     except Exception as e:
         return {'error': str(e)}, 500
+
+@app.route('/api/slack/unread')
+def slack_unread():
+    return {'messages': print_unread_messages()}
 
 if __name__ == '__main__':
     app.run()
