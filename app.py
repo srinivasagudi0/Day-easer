@@ -80,5 +80,26 @@ def get_apps():
 def list_apps():
     return {'apps': sorted(get_apps())}
 
+@app.route('/api/start-coding', methods=['POST'])
+def start_coding():
+    if request.headers.get("Origin") != "http://localhost:3000":
+        return {'error': 'Unauthorized'}, 401
+
+    data = request.get_json()
+    selected = data.get('apps', [])
+    available = get_apps()
+    launched = []
+
+    for name in selected:
+        if name in available:
+            subprocess.run(
+                ["open", "-a", available[name]],
+                check=True
+            )
+            launched.append(name)
+    return {'launched': launched}, 200
+
+    
+
 if __name__ == '__main__':
     app.run()

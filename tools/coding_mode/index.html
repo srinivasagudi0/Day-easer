@@ -14,6 +14,28 @@
             <button onclick="saveSettings()">Save Settings</button>
         </dialog>
         <script>
+
+            async function startCoding() {
+                const apps = JSON.parse(
+                    localStorage.getItem('codingApps') || '[]'
+                );
+
+
+                if (apps.length === 0) {
+                    alert('Select applications in Settings first.')
+                    return;
+                }
+                const response = await fetch('http://127.0.0.1.5000/api/start-coding', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ apps })
+                });
+
+            }
+
+
             async function loadApps() {
                 const response = await fetch('http://127.0.0.1.5000/api/apps');
                 const data = await response.json();
