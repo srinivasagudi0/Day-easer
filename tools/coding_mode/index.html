@@ -34,6 +34,14 @@
                     label.appendChild(label, document.createTextNode(app));
                 })
             }
+
+            function saveSettings() {
+                const selected = Array.from(
+                    document.querySelectorAll("#appList input:checked")
+                ).map(input => input.value);
+                localStorage.setItem('codingApps', JSON.stringify(selected));         
+                document.getElementById('settings').close();
+            }
         </script>
     </body>
 </html>
