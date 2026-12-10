@@ -1,5 +1,7 @@
 import os
 from slack_sdk import WebClient
+import time
+from http.client import IncompleteRead
 
 client = WebClient(
     token=os.environ.get("SLACK_USER_TOKEN")
@@ -7,13 +9,54 @@ client = WebClient(
 
 response = client.auth_test()
 
+
+
 def get_conversations():
-    
-    response = client.users_conversations(
-        types="public_channel,private_channel,im,mpim", exclude_archived=True, limit=200
-    )
-    conversations = response["channels"]
+    cursor = None
+    conversations = []
+    while True:
+        for attempt in range(3):
+            try:
+                response = client.users_conversations(
+                    types="public_channel,private_channel,im,mpim",
+                    exclude_archived=True,
+                    limit=50,
+                    cursor=cursor
+                )
+                break
+
+            except IncompleteRead:
+                if attempt == 2:
+                    raise
+                print("Connection interrupted. Retrying...")
+                time.sleep(2)
+
+        conversations.extend(response["channels"])
+
+        cursor = response.get(
+            "response_metadata", {}
+        ).get("next_cursor")
+
+        if not cursor:
+            break
+
     for conversation in conversations:
-        print(f"ID: {conversation['id']}, Name: {conversation['name']}, Type: {conversation['is_channel']}")
+        name = conversation.get("name") or conversation.get("user", "Unknown")
+
+        if conversation.get("is_im"):
+            kind = "Direct Message"
+        elif conversation.get("is_mpim"):
+            kind = "Group DM"
+        elif conversation.get("is_private"):
+            kind = "Private Channel"
+        else:
+            kind = "Public Channel"
+
+        print(f"ID: {conversation['id']}, Name: {name}, Type: {kind}")
+
+    print(f"\nTotal conversations: {len(conversations)}")
+
+    return conversations
+
 
 get_conversations()
