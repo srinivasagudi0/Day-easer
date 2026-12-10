@@ -54,18 +54,31 @@ def create_repo():
 def slack_unread():
     return {'messages': print_unread_messages()}
 
-def get_app():
-    folder = [
-        Path("Applications"),
-        Path("System/Applications"),
-        Path("System/Appplications/Utilities"),
-        Path.home() / "Applications"
-    ]
+def get_apps():
+    result = subprocess.run(
+        ["mdfind", "kMDItemContentType == 'com.apple.application-bundle'"],
+        capture_output=True,
+        text=True
+    )
+
     apps = {}
-    for folder in folder:
-        for app in folder.glob("*.app"):
+
+    for path in result.stdout.splitlines():
+        app = Path(path)
+
+        if (app.suffix == ".app" and app.exists()
+            and ".app/" not in path
+            and not path.startswith("/System/Library")
+            and not path.startswith("/Library")
+            and not path.startswith("/private")
+        ):
             apps[app.stem] = str(app)
+
     return apps
+
+@app.route('/api/apps')
+def list_apps():
+    return {'apps': sorted(get_apps())}
 
 if __name__ == '__main__':
     app.run()
