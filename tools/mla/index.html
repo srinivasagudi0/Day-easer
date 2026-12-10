@@ -56,6 +56,16 @@
 
             }
 
+            function loadDetails() {
+                const studentName = localStorage.getItem("studentName");
+                const teacher = localStorage.getItem("teacher");
+                const course = localStorage.getItem("course");
+
+                if (studentName) document.getElementById("studentName").value = studentName;
+                if (teacher) document.getElementById("teacher").value = teacher;
+                if (course) document.getElementById("course").value = course;
+            }
+            loadDetails();
         </script>
     </body>
 </html>
