@@ -29,16 +29,25 @@
                 const date = document.getElementById("date").value;
                 const title = document.getElementById("title").value;
                 const essay = document.getElementById("essay").value;
-                const result = documentx.getElementById("output");
+                const result = document.getElementById("output");
+                
+                let preference = localStorage.getItem("rememberDetails");
 
-                const confirm = window.confirm("Should I remember your name, teacher, and course for future use? (This will be stored in local storage)");
-                if (confirm) {
+                if (preference === null) {
+                    preference = window.confirm(
+                        "Remember your name, teacher and course?"
+                    ) ? "yes" : "no";
+
+                    localStorage.setItem("rememberDetails", preference);
+                }
+
+                if (preference === "yes") {
                     localStorage.setItem("studentName", studentName);
                     localStorage.setItem("teacher", teacher);
                     localStorage.setItem("course", course);
                 }
 
-                const output = "";
+                let output = "";
                 if (format == "mla") {
                     output += `${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
                 }
