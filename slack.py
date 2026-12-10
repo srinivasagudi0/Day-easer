@@ -2,6 +2,7 @@ import os
 from slack_sdk import WebClient
 import time
 from http.client import IncompleteRead
+from slack_sdk.errors import SlackApiError as SAE
 
 client = WebClient(
     token=os.environ.get("SLACK_USER_TOKEN")
@@ -10,17 +11,24 @@ client = WebClient(
 response = client.auth_test()
 
 def get_user_name(user_id):
-    response = client.users_info(user=user_id)  
-    user = response.get("user", {})
-    profile = user.get("profile", {})
+    if not user_id:
+        return "BOT / System"
+    try:
+        response = client.users_info(user=user_id)  
+        user = response.get("user", {})
+        profile = user.get("profile", {})
 
-    return (
-        profile.get("display_name")
-        or user.get('real_name')
-        or profile.get("real_name")
-        or user.get("name")
-        or user_id
-    )
+        return (
+            profile.get("display_name")
+            or user.get('real_name')
+            or profile.get("real_name")
+            or user.get("name")
+            or user_id
+        )
+    except SAE as e:
+        print(f"Error fetching user info for {user_id}: {e}")
+        return user_id
+
 
 
 
