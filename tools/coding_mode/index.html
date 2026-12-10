@@ -4,12 +4,12 @@
     </head>
     <body>
         <h1>Coding Mode</h1>
-        <button id="settingsButton" onclick="settings.showModal(); loadApps()">⛭</button>
+        <button id="settingsButton" onclick="document.getElementById('settings').showModal(); loadApps()">⛭</button>
         <button id="startButton" onclick="startCoding()">Start Coding</button>
 
         <dialog id="settings">
             <h2>Settings</h2>
-            <button id="close" onclick="settings.close()">×</button>
+            <button id="close" onclick="document.getElementById('settings').close()">×</button>
             <div id="appList"></div>
             <button onclick="saveSettings()">Save Settings</button>
         </dialog>
@@ -25,7 +25,7 @@
                     alert('Select applications in Settings first.')
                     return;
                 }
-                const response = await fetch('http://127.0.0.1.5000/api/start-coding', {
+                const response = await fetch('http://127.0.0.1:5000/api/start-coding', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -37,14 +37,14 @@
 
 
             async function loadApps() {
-                const response = await fetch('http://127.0.0.1.5000/api/apps');
+                const response = await fetch('http://127.0.0.1:5000/api/apps');
                 const data = await response.json();
 
                 const list = document.getElementById('appList');
                 list.replaceChildren();
 
                 const saved = JSON.parse(
-                    localStorage.getItem('codingeApps') || '[]'
+                    localStorage.getItem('codingApps') || '[]'
                 )
                 data.apps.forEach(app => {
                     const label = document.createElement('label');
