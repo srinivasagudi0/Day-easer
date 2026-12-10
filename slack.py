@@ -65,7 +65,8 @@ def get_conversations():
             kind = "Private Channel"
         else:
             kind = "Public Channel"
-
+        conversation["display_name"] = name
+        conversation["kind"] = kind
     return conversations
 
 def get_unread_messages(channel_id):
@@ -86,13 +87,37 @@ def get_unread_messages(channel_id):
     return response.get("messages", [])
 
 def print_unread_messages():
+    number = 1 #of unread messages
+    inbox = []
     conversations = get_conversations()
 
     for conversation in conversations:
-        message = get_unread_messages(conversation["id"])
+        messages = get_unread_messages(conversation["id"])
 
-        if message:
-            for message in message:
-                print(message.get("text", ""))
+        if not messages:
+            continue
 
-print_unread_messages()
+        print("\n" + "=" * 50)
+        print(conversation["display_name"])
+        print(conversation["kind"])
+        print("Unread Messages: " + str(len(messages)))
+        print("=" * 50 + "\n")
+
+        for message in reversed(messages):
+            print(f"{number} {message.get('text', '')}")
+            inbox.append({
+                "number": number,
+                "channel": conversation["display_name"],
+                "channel_id": conversation["id"],
+                "type": conversation["kind"],
+                "text": message.get("text"),
+                "sender": message.get("user")
+                "ts": message.get("ts") # timestamp of the message
+            })
+            number += 1
+
+        return inbox
+
+
+if __name__ == "__main__":
+    print_unread_messages()
