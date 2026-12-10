@@ -10,7 +10,6 @@ client = WebClient(
     token=os.environ.get("SLACK_USER_TOKEN")
 )
 
-response = client.auth_test()
 
 @lru_cache(maxsize=2048)
 def get_user_name(user_id):
@@ -112,7 +111,7 @@ def print_unread_messages():
     number = 1 #of unread messages
     inbox = []
     conversations = get_conversations()
-    with ThreadPoolExecutor(max_workers=3) as executor:
+    with ThreadPoolExecutor(max_workers=1) as executor:
         results = list(executor.map(
             get_unread_messages, [conv["id"] for conv in conversations]
         ))
