@@ -9,6 +9,9 @@ client = WebClient(
 
 response = client.auth_test()
 
+def get_user_name(user_id):
+    response = client.users_info(user=user_id)  
+    return response["user"]["real_name"]
 
 
 def get_conversations():
@@ -44,6 +47,7 @@ def get_conversations():
         name = conversation.get("name") or conversation.get("user", "Unknown")
 
         if conversation.get("is_im"):
+            name = get_user_name(conversation.get("user"))
             kind = "Direct Message"
         elif conversation.get("is_mpim"):
             kind = "Group DM"
