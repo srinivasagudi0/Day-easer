@@ -3,17 +3,50 @@
         <title>MLA Formatter</title>
     </head>
     <body>
-        <h1>MLA Formatter</h1>
-        <h2>choose your format(coming soon)</h2>
+        <h1>Paper Formatter</h1>
 
+        <label>Choose your format</label>
+        <select id="format">
+            <option value="mla">MLA</option>
+            <option value="apa" disabled>APA (Coming soon)</option>
+            <option value="chicago" disabled>Chicago (Coming soon)</option>
+        </select>
         <input id="studentName" placeholder="Full Name">
         <input id="teacher" placeholder="Teacher">
         <input id="course" placeholder="Course">
         <input id="date" type="date" placeholder="Date">
         <input id="title" placeholder="Title">
 
-        <textarea id="essay" placeholder="Paste your essay"></textarea>
-        <button onclick="generate()">Generate MLA</button>
+        <textarea id="essay" placeholder="Paste your essay || Not needed!"></textarea>
+        <button onclick="generate()">Generate Document</button>
         <pre id="output"></pre>
+        <script>
+            function generate() {
+                const format = document.getElementById("format").value;
+                const studentName = document.getElementById("studentName").value;
+                const teacher = document.getElementById("teacher").value;
+                const course = document.getElementById("course").value;
+                const date = document.getElementById("date").value;
+                const title = document.getElementById("title").value;
+                const essay = document.getElementById("essay").value;
+                const result = documentx.getElementById("output");
+
+                const confirm = window.confirm("Should I remember your name, teacher, and course for future use? (This will be stored in local storage)");
+                if (confirm) {
+                    localStorage.setItem("studentName", studentName);
+                    localStorage.setItem("teacher", teacher);
+                    localStorage.setItem("course", course);
+                }
+
+                const output = "";
+                if (format == "mla") {
+                    output += `${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
+                }
+
+                result.textContent = output;
+
+            }
+
+        </script>
     </body>
 </html>
