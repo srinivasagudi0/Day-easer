@@ -3,6 +3,8 @@ from slack_sdk import WebClient
 import time
 from http.client import IncompleteRead
 from slack_sdk.errors import SlackApiError as SAE
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 
 client = WebClient(
     token=os.environ.get("SLACK_USER_TOKEN")
@@ -10,6 +12,7 @@ client = WebClient(
 
 response = client.auth_test()
 
+@lru_cache(maxsize=2048)
 def get_user_name(user_id):
     if not user_id:
         return "BOT / System"
@@ -89,7 +92,7 @@ def get_unread_messages(channel_id):
         channel=channel_id,
         oldest=last_read,
         inclusive=False,
-        limit=50
+        limit=200
     )
 
     return response.get("messages", [])
@@ -98,9 +101,12 @@ def print_unread_messages():
     number = 1 #of unread messages
     inbox = []
     conversations = get_conversations()
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        results = list(executor.map(
+            get_unread_messages, [conv["id"] for conv in conversations]
+        ))
 
-    for conversation in conversations:
-        messages = get_unread_messages(conversation["id"])
+    for  conversation, messages in zip(conversations, results):
 
         if not messages:
             continue
