@@ -22,16 +22,18 @@
                 list.replaceChildren();
 
                 const saved = JSON.parse(
-                    localStorage.getItem('codingModeApps') || '[]'
+                    localStorage.getItem('codingeApps') || '[]'
                 )
-                data.apps.foreach(app => {
+                data.apps.forEach(app => {
                     const label = document.createElement('label');
                     const checkbox = document.createElement('input');
                     checkbox.type = 'checkbox';
                     checkbox.value = app;
                     checkbox.checked = saved.includes(app);
                     label.appendChild(checkbox);
-                    label.appendChild(label, document.createTextNode(app));
+                    label.appendChild(document.createTextNode(app));
+                    list.appendChild(label);
+                    list.appendChild(document.createElement('br'));
                 })
             }
 
