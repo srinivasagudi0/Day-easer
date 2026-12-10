@@ -8,8 +8,8 @@
         <label>Choose your format</label>
         <select id="format">
             <option value="mla">MLA</option>
-            <option value="apa" disabled>APA (Coming soon)</option>
-            <option value="chicago" disabled>Chicago (Coming soon)</option>
+            <option value="apa">APA</option>
+            <option value="chicago">Chicago</option>
         </select>
         <input id="studentName" placeholder="Full Name">
         <input id="teacher" placeholder="Teacher">
@@ -49,6 +49,12 @@
 
                 let output = "";
                 if (format == "mla") {
+                    output += `${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
+                }
+                if (format == "apa") {
+                    output += `${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
+                }
+                if (format == "chicago") {
                     output += `${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
                 }
 
