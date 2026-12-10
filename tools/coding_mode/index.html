@@ -4,7 +4,7 @@
     </head>
     <body>
         <h1>Coding Mode</h1>
-        <button id="settingsButton" onclick="settings.showModal()">⛭</button>
+        <button id="settingsButton" onclick="settings.showModal(); loadApps()">⛭</button>
         <button id="startButton" onclick="startCoding()">Start Coding</button>
 
         <dialog id="settings">
@@ -13,5 +13,27 @@
             <div id="appList"></div>
             <button onclick="saveSettings()">Save Settings</button>
         </dialog>
+        <script>
+            async function loadApps() {
+                const response = await fetch('http://127.0.0.1.5000/api/apps');
+                const data = await response.json();
+
+                const list = document.getElementById('appList');
+                list.replaceChildren();
+
+                const saved = JSON.parse(
+                    localStorage.getItem('codingModeApps') || '[]'
+                )
+                data.apps.foreach(app => {
+                    const label = document.createElement('label');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = app;
+                    checkbox.checked = saved.includes(app);
+                    label.appendChild(checkbox);
+                    label.appendChild(label, document.createTextNode(app));
+                })
+            }
+        </script>
     </body>
 </html>
