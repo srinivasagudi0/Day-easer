@@ -66,10 +66,6 @@ def get_conversations():
         else:
             kind = "Public Channel"
 
-        print(f"ID: {conversation['id']}, Name: {name}, Type: {kind}")
-
-    print(f"\nTotal conversations: {len(conversations)}")
-
     return conversations
 
 def get_unread_messages(channel_id):
@@ -89,5 +85,14 @@ def get_unread_messages(channel_id):
 
     return response.get("messages", [])
 
+def print_unread_messages():
+    conversations = get_conversations()
 
-get_conversations()
+    for conversation in conversations:
+        message = get_unread_messages(conversation["id"])
+
+        if message:
+            for message in message:
+                print(message.get("text", ""))
+
+print_unread_messages()
