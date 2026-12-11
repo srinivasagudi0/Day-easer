@@ -1,7 +1,47 @@
 <html>
     <head>
         <title>Coding Mode</title>
+        <meta charset="UTF-8">
     </head>
+    <style>
+        body {
+            background: black
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            text-decoration: underline;
+            text-decoration-color: #00b3ff;
+        }
+        button {
+            background: #00b3ff54;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            justify-content: center;
+            margin: 5%;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #00b3ff;
+            color: white;
+        }
+        dialog {
+            background: #00b3ff54;
+            border: 2px;
+            margin: 10px;
+            padding: 20px;
+            border-radius: 10px;
+            width: 300px;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+    </style>
     <body>
         <h1>Coding Mode</h1>
         <button id="settingsButton" onclick="document.getElementById('settings').showModal(); loadApps()">⛭</button>
