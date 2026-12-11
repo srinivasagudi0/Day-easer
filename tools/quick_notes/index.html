@@ -11,6 +11,16 @@
         <button onclick="copyNotes()">Copy</button>
         <button onclick="clearNotes()">Clear</button>
         <button onclick="downloadNotes()">Download</button>
+        
+        <script>
+            const notes = document.getElementById("notes");
+            
+            notes.addEventListener("input", () => {
+                localStorage.setItem("quickNotes", notes.value);
+            })
 
+            notes.value = localStorage.getItem("quickNotes") || "";
+            
+        </script>
     </body>
 </html>
