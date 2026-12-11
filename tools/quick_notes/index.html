@@ -30,6 +30,15 @@
                     localStorage.removeItem("quickNotes");
                 }
             }
+            function downloadNotes() {
+                const blob = new Blob([notes.value], { type: "text/plain" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "quick_notes.txt";
+                a.click();
+                URL.revokeObjectURL(url);
+            }
         </script>
     </body>
 </html>
