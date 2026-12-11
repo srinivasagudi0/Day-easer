@@ -5,8 +5,7 @@
     </head>
     <body>
         <h1>Quick Notes</h1>
-        <textarea id="notes" placeholder="Write anything here..."
-        </textarea>
+        <textarea id="notes" placeholder="Write anything here..."></textarea>
         
         <button onclick="copyNotes()">Copy</button>
         <button onclick="clearNotes()">Clear</button>
@@ -21,6 +20,16 @@
 
             notes.value = localStorage.getItem("quickNotes") || "";
             
+            async function copyNotes() {
+                await navigator.clipboard.writeText(notes.value);
+            }
+
+            function clearNotes() {
+                if (confirm("Clear all notes?")) {
+                    notes.value = "";
+                    localStorage.removeItem("quickNotes");
+                }
+            }
         </script>
     </body>
 </html>
