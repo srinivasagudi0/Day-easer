@@ -4,44 +4,127 @@
         <meta charset="UTF-8">
     </head>
     <style>
-        body {
-            background: black
-        }
-        h1 {
-            color: white;
-            text-align: center;
-            text-decoration: underline;
-            text-decoration-color: #00b3ff;
-        }
-        button {
-            background: #00b3ff54;
-            border: none;
-            padding: 10px 20px;
-            margin: 10px;
-            cursor: pointer;
-            font-size: 16px;
-            justify-content: center;
-            margin: 5%;
-            cursor: pointer;
-        }
-        button:hover {
-            background: #00b3ff;
-            color: white;
-        }
-        dialog {
-            background: #00b3ff54;
-            border: 2px;
-            margin: 10px;
-            padding: 20px;
-            border-radius: 10px;
-            width: 300px;
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
+    * {
+        box-sizing: border-box;
+    }
 
-    </style>
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background: #080a0d;
+        color: white;
+        display: grid;
+        place-items: center;
+    }
+
+    h1 {
+        position: fixed;
+        top: 25px;
+        left: 30px;
+        margin: 0;
+        font-size: 20px;
+        color: #a3abb5;
+    }
+
+    button {
+        color: white;
+        background: #092331;
+        border: 1px solid #1c8fc1;
+        border-radius: 12px;
+        padding: 12px 20px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    button:hover {
+        background: #00b3ff;
+        color: black;
+    }
+
+    #startButton {
+        padding: 24px 70px;
+        font-size: 26px;
+        font-weight: 600;
+        box-shadow: 0 0 30px #00b3ff20;
+    }
+
+    #startButton:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 40px #00b3ff50;
+    }
+
+    #startButton:active {
+        transform: scale(0.97);
+    }
+
+    #settingsButton {
+        position: fixed;
+        top: 20px;
+        right: 25px;
+        font-size: 24px;
+        background: transparent;
+        border-color: #333b45;
+        color: #00b3ff;
+    }
+
+    dialog {
+        background: #111820;
+        color: white;
+        border: 1px solid #303b45;
+        border-radius: 18px;
+        padding: 25px;
+        width: min(420px, 90vw);
+        max-height: 85vh;
+        margin: auto;
+    }
+
+    dialog::backdrop {
+        background: #00000099;
+        backdrop-filter: blur(8px);
+    }
+
+    #close {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: transparent;
+        border: none;
+        font-size: 22px;
+    }
+
+    #appList {
+        max-height: 50vh;
+        overflow-y: auto;
+        margin-bottom: 20px;
+    }
+
+    #appList label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    #appList label:hover {
+        background: #ffffff0d;
+    }
+
+    #appList br {
+        display: none;
+    }
+
+    input[type="checkbox"] {
+        accent-color: #1c8fc1;
+        width: 18px;
+        height: 18px;
+    }
+
+    dialog button:last-child {
+        width: 100%;
+    }
+    </style>    
     <body>
         <h1>Coding Mode</h1>
         <button id="settingsButton" onclick="document.getElementById('settings').showModal(); loadApps()">⛭</button>
