@@ -3,6 +3,7 @@ import flask_cors
 import subprocess
 from slack import print_unread_messages
 from pathlib import Path
+from tools.clipboard_history import clipboard
 
 app = Flask(__name__)
 flask_cors.CORS(app)
@@ -96,7 +97,27 @@ def start_coding():
             launched.append(name)
     return {'launched': launched}, 200
 
-    
+@app.route("/api/clipboard/history")
+def clipboard_history():
+    return {
+        "history": clipboard.history.copy()
+    }
+
+@app.route("/api/clipboard/start", methods=["POST"])
+def clipboard_start():
+    clipboard.start_monitoring()
+    return {"success": True}
+
+@app.route("/api/clipboard/stop", methods=["POST"])
+def clipboard_stop():
+    clipboard.stop_monitoring()
+    return {"success": True}
+
+@app.route("/api/clipboard/copy", methods=["POST"])
+def clipboard_copy():
+    data = request.get_json()
+    clipboard.copy_text(data["text"])
+    return {"success": True}
 
 if __name__ == '__main__':
     app.run()

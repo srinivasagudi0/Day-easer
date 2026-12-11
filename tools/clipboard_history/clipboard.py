@@ -20,5 +20,11 @@ def update_history():
         del history[10:]
     return history
 
+def copy_text(text):
+    subprocess.run(["pbcopy"], input=text, text=True)
+
+def clear_history():
+    history.clear()
+
 if __name__ == "__main__":
     print(read_clipboard())
