@@ -1,4 +1,5 @@
 import subprocess
+import threading
 history = []
 last_clipboard = ""
 
@@ -25,6 +26,23 @@ def copy_text(text):
 
 def clear_history():
     history.clear()
+
+stop_event = threading.Event()
+monitor_thead = None
+def monitor_clipboard():
+    while not stop_event.is_set():
+        update_history()
+        stop_event.wait(1)
+
+def start_monitoring():
+    global monitor_thead
+    if monitor_thead and monitor_thead.is_alive():
+        return
+    stop_event.clear()
+    monitor_thread = threading.Thread(
+        target=monitor_clipboard, daemon=True
+    )
+    monitor_thread.start()
 
 if __name__ == "__main__":
     print(read_clipboard())
