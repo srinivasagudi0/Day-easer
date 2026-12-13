@@ -6,7 +6,7 @@ from pathlib import Path
 from tools.clipboard_history import clipboard
 
 app = Flask(__name__)
-flask_cors.CORS(app)
+flask_cors.CORS(app, origins=["http://localhost:3000"])
 
 @app.route('/api/health')
 def health():
@@ -123,6 +123,12 @@ def clipboard_copy():
 def clipboard_clear():
     clipboard.clear_history()
     return {"success": True}
+
+@app.before_request
+def project_clipboard():
+    if request.path.startswith("/api/clipboard"):
+        if request.headers.get("Origin") != "http://localhost:3000":
+            return {"error": "Forbidden"}, 403
 
 if __name__ == '__main__':
     app.run()
