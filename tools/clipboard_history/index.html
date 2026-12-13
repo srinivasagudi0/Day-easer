@@ -10,4 +10,23 @@
         <button onclick="clearHistory()">Clear History</button>
         <div id="history"></div>
     </body>
+    <script>
+        const API = "http://127.0.0.1:5000/api/clipboard";
+        async function startMonitoring() {
+            await fetch(`${API}/start`, {
+                method: "POST"
+            });
+        }
+        async function stopMonitoring() {
+            await fetch(`${API}/stop`, {
+                method: "POST"
+            });
+        }
+        async function clearHistory() {
+            await fetch(`${API}/clear`, {
+                method: "POST"
+            });
+            loadHistory();
+        }
+    </script>
 </html>
