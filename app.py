@@ -99,8 +99,10 @@ def start_coding():
 
 @app.route("/api/clipboard/history")
 def clipboard_history():
+    with clipboard.history_lock:
+        items = clipboard.history.copy()
     return {
-        "history": clipboard.history.copy()
+        "history": items
     }
 
 @app.route("/api/clipboard/start", methods=["POST"])
@@ -116,7 +118,12 @@ def clipboard_stop():
 @app.route("/api/clipboard/copy", methods=["POST"])
 def clipboard_copy():
     data = request.get_json()
-    clipboard.copy_text(data["text"])
+    if not isinstance(data, dict) or not isinstance(data.get("text"), str):
+        return {"error": "text must be a string"}, 400
+    try:
+        clipboard.copy_text(data["text"])
+    except (OSError, subprocess.CalledProcessError):
+        return {"error": "Unable to write to the clipboard"}, 500
     return {"success": True}
 
 @app.route("/api/clipboard/clear", methods=["POST"])

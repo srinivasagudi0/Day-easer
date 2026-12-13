@@ -1,32 +1,41 @@
-<html>
+<!doctype html>
+<html lang="en">
     <head>
         <title>Clipboard History</title>
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+            body { font: 16px system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+            .controls { display: flex; gap: .5rem; margin: 1rem 0; }
+            #status { color: #666; min-height: 1.5em; }
+            #history { display: grid; gap: .5rem; }
+            .item { width: 100%; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; padding: .75rem; border: 1px solid #ccc; border-radius: .4rem; background: #fff; cursor: pointer; }
+        </style>
     </head>
     <body>
         <h1>Clipboard History</h1>
-        <button onclick="startMonitoring()">Start</button>
-        <button onclick="stopMonitoring()">Stop</button>
-        <button onclick="clearHistory()">Clear History</button>
-        <div id="history"></div>
+        <div class="controls"><button id="start">Start</button><button id="stop">Stop</button><button id="clear">Clear history</button></div>
+        <p id="status" role="status"></p><main id="history" aria-live="polite"></main>
     </body>
     <script>
         const API = "http://127.0.0.1:5000/api/clipboard";
-        async function startMonitoring() {
-            await fetch(`${API}/start`, {
-                method: "POST"
-            });
+        const status = document.getElementById("status");
+        const list = document.getElementById("history");
+        async function request(path, options = {}) {
+            const response = await fetch(`${API}${path}`, options);
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || "Request failed");
+            return data;
         }
-        async function stopMonitoring() {
-            await fetch(`${API}/stop`, {
-                method: "POST"
-            });
+        async function loadHistory() {
+            try { const data = await request("/history"); list.replaceChildren();
+                if (!data.history.length) { list.textContent = "No copied text yet."; return; }
+                data.history.forEach(text => { const button = document.createElement("button"); button.className = "item"; button.textContent = text; button.onclick = async () => { try { await request("/copy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }); status.textContent = "Copied."; } catch (e) { status.textContent = e.message; } }; list.appendChild(button); });
+            } catch (e) { status.textContent = e.message; }
         }
-        async function clearHistory() {
-            await fetch(`${API}/clear`, {
-                method: "POST"
-            });
-            loadHistory();
-        }
+        document.getElementById("start").onclick = async () => { await request("/start", { method: "POST" }); status.textContent = "Monitoring clipboard."; };
+        document.getElementById("stop").onclick = async () => { await request("/stop", { method: "POST" }); status.textContent = "Monitoring stopped."; };
+        document.getElementById("clear").onclick = async () => { await request("/clear", { method: "POST" }); status.textContent = "History cleared."; await loadHistory(); };
+        loadHistory(); setInterval(loadHistory, 1000);
     </script>
 </html>
