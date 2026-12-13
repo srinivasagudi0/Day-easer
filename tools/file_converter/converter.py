@@ -25,3 +25,7 @@ def convert_image(input_path, output_format):
         image.save(output_path)
 
     return str(output_path)
+
+path = Path(__file__).parent / "a.avif"
+result = convert_image(str(path), "jpg")
+print(result)
