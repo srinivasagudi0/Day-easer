@@ -119,5 +119,10 @@ def clipboard_copy():
     clipboard.copy_text(data["text"])
     return {"success": True}
 
+@app.route("/api/clipboard/clear", methods=["POST"])
+def clipboard_clear():
+    clipboard.clear_history()
+    return {"success": True}
+
 if __name__ == '__main__':
     app.run()
