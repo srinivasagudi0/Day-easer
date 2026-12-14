@@ -156,6 +156,24 @@ def convert_file():
             name = secure_filename(file.filename)
             if not name:
                 return {"error": "Invalid file name"}, 400
+            path = Path(folder) / name
+            file.save(path)
 
+            if target in ["png", "jpg", "webp", "bmp"]:
+                result = convert_image(str(path), target)
+            elif target in ["mp3", "wav", "m4a", "mp4", "mov", "webm"]:
+                result = convert_media(str(path), target)
+            else:
+                return {"error": "Unsupported format"}, 400 
+            output = BytesIO(Path(result).read_bytes())
+
+            return send_file(
+                output,
+                as_attachment=True,
+                download_name=Path(result).name
+            )
+    except Exception as e:
+        return {"error": str(e)}, 500
+    
 if __name__ == '__main__':
     app.run()
