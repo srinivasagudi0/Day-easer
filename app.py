@@ -8,6 +8,7 @@ from tools.file_converter.converter import convert_image, convert_media
 from tempfile import TemporaryDirectory
 from werkzeug.utils import secure_filename
 from io import BytesIO
+from tools.git_undo.git_undo import get_commits, preview_changes, restore_commit
 
 app = Flask(__name__)
 flask_cors.CORS(app, origins=["http://localhost:3000"])
@@ -174,6 +175,12 @@ def convert_file():
             )
     except Exception as e:
         return {"error": str(e)}, 500
-    
+
+@app.route("/api/git/commits", methods=["POST"])
+def git_commits():
+    data = request.get_json()
+    return {"commits": get_commits(data.get("repo_path"))}
+
+
 if __name__ == '__main__':
     app.run()

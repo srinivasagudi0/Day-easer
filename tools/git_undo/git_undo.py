@@ -54,6 +54,7 @@ def restore_commit(repo_path, commit):
         cwd=repo_path,
         check=True
     )
+    return branch
 
 if __name__ == "__main__":
     path = "/Users/srinivasagudi/Desktop/Day-easer"
