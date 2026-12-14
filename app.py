@@ -181,6 +181,11 @@ def git_commits():
     data = request.get_json()
     return {"commits": get_commits(data.get("repo_path"))}
 
+@app.route("/api/git/preview", methods=["POST"])
+def git_preview():
+    data = request.get_json()
+    return {"changes": preview_changes(data["path"], data["commit"])}
+
 
 if __name__ == '__main__':
     app.run()
