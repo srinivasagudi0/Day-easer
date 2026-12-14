@@ -178,14 +178,28 @@ def convert_file():
 
 @app.route("/api/git/commits", methods=["POST"])
 def git_commits():
+    if request.headers.get("Origin") != "http://localhost:3000":
+        return {"error": "Forbidden"}, 403
     data = request.get_json()
     return {"commits": get_commits(data.get("repo_path"))}
 
 @app.route("/api/git/preview", methods=["POST"])
 def git_preview():
+    if request.headers.get("Origin") != "http://localhost:3000":
+        return {"error": "Forbidden"}, 403
     data = request.get_json()
     return {"changes": preview_changes(data["path"], data["commit"])}
 
+@app.route("/api/git/restore", methods=["POST"])
+def git_restore():
+    if request.headers.get("Origin") != "http://localhost:3000":
+        return {"error": "Forbidden"}, 403
+    data = request.get_json()
+    return {
+        "branch": restore_commit(
+            data["path"], data["commit"]
+        )
+    }
 
 if __name__ == '__main__':
     app.run()
