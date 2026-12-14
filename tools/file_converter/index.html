@@ -1,9 +1,29 @@
+<!DOCTYPE html>
 <html>
-    <head>
-        <h1>File Converter</h1>
-        <input type="file" id="file">
-        <select id="format"></select>
-        <button id="convert" onclick="convertFile()">Convert</button>
-        <p id="status"></p>
-    </head>
+<head>
+    <title>File Converter</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <h1>File Converter</h1>
+    <input type="file" id="file">
+    <select id="format"></select>
+    <button id="convert" onclick="convertFile()">Convert</button>
+    <p id="status"></p>
+</body>
+<script>
+    const formats = {
+        image: ['png', 'jpg', 'webp', "bmp"],
+        audio: ["mp3", "wav", "m4a"],
+        video: ["mp4", "webm", "mov", "mp3", "wav"]
+    }
+    doucment.getElementById("file").onchange = () => {
+        const file = document.getElementById("file").files[0];
+        const select = document.getElementById("format");
+
+        select.replaceChildren();
+
+        if(!file) return;
+    }
+</script>
 </html>
