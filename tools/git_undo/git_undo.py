@@ -1,5 +1,5 @@
 import subprocess
-
+from datetime import datetime
 
 
 def get_commits(repo_path):
@@ -34,6 +34,26 @@ def preview_changes(repo_path, commit):
         check=True
     )
     return result.stdout
+
+def restore_commit(repo_path, commit):
+    status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=repo_path,
+        capture_output=True,
+        text=True,
+        check=True
+    )
+    if status.stdout.strip():
+        raise ValueError("Save or commit your chnages first.")
+
+    timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
+    branch = f"restore-{timestamp}"
+
+    subprocess.run(
+        ["git", "checkout", "-c", branch, commit],
+        cwd=repo_path,
+        check=True
+    )
 
 if __name__ == "__main__":
     path = "/Users/srinivasagudi/Desktop/Day-easer"

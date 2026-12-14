@@ -1,29 +1,48 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>File Converter</title>
-    <meta charset="UTF-8">
+    <style>
+        body { font: 16px system-ui, sans-serif; max-width: 680px; margin: 3rem auto; padding: 0 1rem; }
+        form { display: grid; gap: 1rem; padding: 1.25rem; border: 1px solid #ddd; border-radius: .75rem; }
+        label { display: grid; gap: .35rem; font-weight: 600; } button { width: fit-content; padding: .6rem 1rem; cursor: pointer; }
+        #status { min-height: 1.5em; } .error { color: #b42318; } .success { color: #067647; }
+    </style>
 </head>
 <body>
-    <h1>File Converter</h1>
-    <input type="file" id="file">
-    <select id="format"></select>
-    <button id="convert" onclick="convertFile()">Convert</button>
-    <p id="status"></p>
+    <h1>File Converter</h1><p>Choose a file and the format you want to download.</p>
+    <form id="converter-form">
+        <label for="file">File <input type="file" id="file" required></label>
+        <label for="format">Convert to <select id="format" required disabled><option value="">Choose a file first</option></select></label>
+        <button id="convert" type="submit" disabled>Convert and download</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <script>
+        const API = "http://127.0.0.1:5000/api/convert";
+        const groups = { image: ["png", "jpg", "webp", "bmp"], audio: ["mp3", "wav", "m4a"], video: ["mp4", "webm", "mov"] };
+        const fileInput = document.getElementById("file"), format = document.getElementById("format"), button = document.getElementById("convert"), status = document.getElementById("status");
+        function fileType(file) {
+            if (file.type.startsWith("image/")) return "image"; if (file.type.startsWith("audio/")) return "audio"; if (file.type.startsWith("video/")) return "video";
+            const ext = file.name.split(".").pop().toLowerCase();
+            if (["png","jpg","jpeg","webp","bmp","heic","heif","avif"].includes(ext)) return "image";
+            if (["mp3","wav","m4a","aac","flac","ogg"].includes(ext)) return "audio";
+            if (["mp4","mov","webm","mkv","avi"].includes(ext)) return "video"; return null;
+        }
+        fileInput.addEventListener("change", () => {
+            const file = fileInput.files[0], type = file && fileType(file); format.replaceChildren();
+            if (!type) { format.add(new Option(file ? "Unsupported file type" : "Choose a file first", "")); format.disabled = true; button.disabled = true; status.textContent = file ? "Choose an image, audio, or video file." : ""; return; }
+            groups[type].forEach(value => format.add(new Option(value.toUpperCase(), value))); format.disabled = false; button.disabled = false; status.textContent = "";
+        });
+        document.getElementById("converter-form").addEventListener("submit", async event => {
+            event.preventDefault(); const file = fileInput.files[0]; if (!file || !format.value) return; button.disabled = true; status.className = ""; status.textContent = "Converting…";
+            try {
+                const body = new FormData(); body.append("file", file); body.append("format", format.value); const response = await fetch(API, { method: "POST", body });
+                if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.error || "Conversion failed"); }
+                const url = URL.createObjectURL(await response.blob()), link = document.createElement("a"); link.href = url; link.download = `${file.name.replace(/\.[^.]+$/, "")}_converted.${format.value}`; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+                status.className = "success"; status.textContent = "Done — your converted file has downloaded.";
+            } catch (error) { status.className = "error"; status.textContent = error.message; } finally { button.disabled = false; }
+        });
+    </script>
 </body>
-<script>
-    const formats = {
-        image: ['png', 'jpg', 'webp', "bmp"],
-        audio: ["mp3", "wav", "m4a"],
-        video: ["mp4", "webm", "mov", "mp3", "wav"]
-    }
-    doucment.getElementById("file").onchange = () => {
-        const file = document.getElementById("file").files[0];
-        const select = document.getElementById("format");
-
-        select.replaceChildren();
-
-        if(!file) return;
-    }
-</script>
 </html>

@@ -16,14 +16,11 @@ def convert_image(input_path, output_format):
         f"{source.stem}_converted.{output_format}"
     )
 
-    if output_path.exists():
-        raise FileExistsError("Output already exists")
-
     with Image.open(source) as image:
         if output_format in ["jpg", "bmp"]:
             image = image.convert("RGB")
 
-        image.save(output_path)
+        image.save(output_path, format="JPEG" if output_format == "jpg" else output_format.upper())
 
     return str(output_path)
 
@@ -40,10 +37,14 @@ def convert_media(input_path, output_format):
         f"{source.stem}_converted.{output_format}"
     )
 
-    subprocess.run([
-        "ffmpeg",
-        "-n",
-        "-i", str(source),
-        str(output_path)
-    ], check=True)
+    try:
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(source), str(output_path)],
+            check=True, capture_output=True, text=True
+        )
+    except FileNotFoundError as error:
+        raise RuntimeError("ffmpeg is not installed on the server") from error
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or "").splitlines()
+        raise RuntimeError(detail[-1] if detail else "Media conversion failed") from error
     return str(output_path)
