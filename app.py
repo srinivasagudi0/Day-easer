@@ -1,7 +1,7 @@
 from flask import Flask, request, send_file
 import flask_cors
 import subprocess
-from slack import print_unread_messages
+from tools.slack.slack import print_unread_messages
 from pathlib import Path
 from tools.clipboard_history import clipboard
 from tools.file_converter.converter import convert_image, convert_media

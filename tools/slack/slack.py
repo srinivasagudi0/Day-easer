@@ -5,9 +5,13 @@ from http.client import IncompleteRead
 from slack_sdk.errors import SlackApiError as SAE
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from slack_sdk.http_retry.builtin_handlers import RateLimitErrorRetryHandler
 
 client = WebClient(
     token=os.environ.get("SLACK_USER_TOKEN")
+)
+client.retryhandler.append(
+    RateLimitErrorRetryHandler(max_retry_count=2)
 )
 
 
