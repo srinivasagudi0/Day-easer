@@ -9,4 +9,68 @@
         <div id="commits"></div>
         <pre id="preview"></pre>
     </body>
+    <script>
+        const API = "http://127:0.0.1:5000/api/git";
+
+        async function gitRequest(endpoint, data) {
+            const response = await fetch(`${API}${endpoint}`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+            if (!response.ok) {
+                throw new Error("Git operation failed");
+            }     
+            return response.json();
+        }
+        async function loadCommits() {
+            const path = document.getElementById("path").value;
+            const list = document.getElementById("commits");
+
+            const data = await gitRequest("commits", { path });
+
+            list.replaceChildren();
+
+            data.commits.forEach(commit => {
+                const button = document.createElement("button");
+
+                button.textContent =
+                    `${commit.hash} — ${commit.message}`;
+
+                button.onclick = () =>
+                    selectCommit(path, commit.hash);
+
+                list.appendChild(button);
+            });
+        }
+
+        async function selectCommit(path, commit) {
+            const data = await gitRequest("preview", {
+                path, commit
+            });
+
+            document.getElementById("preview").textContent =
+                data.changes;
+
+            if (!confirm(`Restore commit ${commit} in a new branch?`)) {
+                return;
+            }
+
+            try {
+                const result = await gitRequest("restore", {
+                    path, commit
+                });
+
+                document.getElementById("status").textContent =
+                    `Restored to ${result.branch}`;
+
+                loadCommits();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+    </script>
 </html>
