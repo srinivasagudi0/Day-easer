@@ -47,7 +47,3 @@ def convert_media(input_path, output_format):
         str(output_path)
     ], check=True)
     return str(output_path)
-
-path = Path(__file__).parent / "a.avif"
-result = convert_image(str(path), "jpg")
-print(result)
