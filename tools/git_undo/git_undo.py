@@ -1,6 +1,5 @@
-
 import subprocess
-from pathllib import Path
+
 
 
 def get_commits(repo_path):
@@ -25,3 +24,17 @@ def get_commits(repo_path):
             "date": date
         })
     return commits
+
+def preview_changes(repo_path, commit):
+    result = subprocess.run(
+        ["git", "diff", "--stat", commit, "HEAD"],
+        cwd=repo_path,
+        capture_output=True,
+        text=True,
+        check=True
+    )
+    return result.stdout
+
+if __name__ == "__main__":
+    path = "/Users/srinivasagudi/Desktop/Day-easer"
+    print(get_commits(path))
