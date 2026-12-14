@@ -1,9 +1,13 @@
-from flask import Flask, request
+from flask import Flask, request, send_file
 import flask_cors
 import subprocess
 from slack import print_unread_messages
 from pathlib import Path
 from tools.clipboard_history import clipboard
+from tools.file_converter.converter import convert_image, convert_media
+from tempfile import TemporaryDirectory
+from werkzeug.utils import secure_filename
+from io import BytesIO
 
 app = Flask(__name__)
 flask_cors.CORS(app, origins=["http://localhost:3000"])
@@ -136,6 +140,22 @@ def project_clipboard():
     if request.path.startswith("/api/clipboard"):
         if request.headers.get("Origin") != "http://localhost:3000":
             return {"error": "Forbidden"}, 403
+
+@app.route("/api/convert", methods=["POST"])
+def convert_file():
+    if request.headers.get("Origin") != "http://localhost:3000":
+        return {"error": "Forbidden"}, 403
+    file = request.files.get("file")
+    target = request.form.get("format")
+
+    if not file or not file.filename or not target:
+        return {"error": "Missing file or format"}, 400
+
+    try:
+        with TemporaryDirectory() as folder:
+            name = secure_filename(file.filename)
+            if not name:
+                return {"error": "Invalid file name"}, 400
 
 if __name__ == '__main__':
     app.run()
