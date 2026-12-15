@@ -35,6 +35,10 @@ refreshing = False
 retry_at = 0
 cache_error = None
 
+partial_cache = []
+scanned = 0
+total_conversations = 0
+
 
 @lru_cache(maxsize=2048)
 def get_user_name(user_id):
@@ -144,37 +148,35 @@ def get_unread_messages(channel_id):
             time.sleep(2 ** attempt)
 
 def print_unread_messages():
-    number = 1 #of unread messages
+    global scanned, total_conversations
+
     inbox = []
     conversations = get_conversations()
-    with ThreadPoolExecutor(max_workers=1) as executor:
-        results = list(executor.map(
-            get_unread_messages, [conv["id"] for conv in conversations]
-        ))
 
-    for  conversation, messages in zip(conversations, results):
+    conversations.sort(
+        key=lambda c: not c.get("is_im", False)
+    )
 
-        if not messages:
-            continue
+    with cache_lock:
+        total_conversations = len(conversations)
 
-        print("\n" + "=" * 50)
-        print(conversation["display_name"])
-        print(conversation["kind"])
-        print("Unread Messages: " + str(len(messages)))
-        print("=" * 50 + "\n")
+    for conversation in conversations:
+        messages = get_unread_messages(conversation["id"])
 
-        for message in reversed(messages):
-            print(f"{number} {message.get('text', '')}")
+        for message in reversed(messages or []):
             inbox.append({
-                "number": number,
+                "number": len(inbox) + 1,
                 "channel": conversation["display_name"],
                 "channel_id": conversation["id"],
                 "type": conversation["kind"],
                 "text": message.get("text"),
                 "sender": get_user_name(message.get("user")),
-                "ts": message.get("ts") # timestamp of the message
+                "ts": message.get("ts")
             })
-            number += 1
+
+        with cache_lock:
+            partial_cache[:] = inbox
+            scanned += 1
 
     return inbox
 
@@ -289,7 +291,7 @@ def search_messages(query):
 def ask_slack(question, consent=False):
     if not consent:
         return "Cloud processing consent required."
-
+  
     keywords = ask_ai(
         question,
         "Convert this question into Slack search keywords. "
