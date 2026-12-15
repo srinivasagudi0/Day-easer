@@ -207,7 +207,12 @@ def inbox_review():
     #return total unread, uneread dms, and then ask ai dm intel
     total_unread, unread_dm = process_unread_messages()
     total_unread = len(total_unread)
-    dm_intel = ask_ai(unread_dm, "Summarize this, catogorize and use blended quotes and give an intelligent summary.")
+    if unread_dm:
+        dm_intel = ask_ai(str(unread_dm), "Summarize this, catogorize and use blended quotes and give an intelligent summary.")
+    else:
+        dm_intel = "No unread direct messages."
+    channel_count = sum(len(msgs) for msgs in total_unread.values())
+    dm_count = sum(len(msgs) for msgs in unread_dm.values())
     unread_dm = len(unread_dm)
     return {
         "unread_count": total_unread,
