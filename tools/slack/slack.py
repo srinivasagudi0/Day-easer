@@ -95,26 +95,37 @@ def get_conversations():
     return conversations
 
 def get_unread_messages(channel_id):
+    import re
+
     for attempt in range(3):
         try:
             response = client.conversations_info(
                 channel=channel_id
             )
 
-            channel = response["channel"]
-            last_read = channel.get("last_read")
+            last_read = response["channel"].get("last_read")
 
             if not last_read:
                 return None
 
+            if not re.fullmatch(r"\d+\.\d{6}", str(last_read)):
+                print(f"Invalid timestamp: {channel_id}, {last_read!r}")
+                return None
+
             response = client.conversations_history(
                 channel=channel_id,
-                oldest=last_read,
+                oldest=str(last_read),
                 inclusive=False,
                 limit=50
             )
 
             return response.get("messages", [])
+
+        except SAE as e:
+            if e.response.get("error") == "invalid_ts_oldest":
+                print(f"Slack rejected timestamp: {last_read!r}")
+                return None
+            raise
 
         except (IncompleteRead, TimeoutError):
             if attempt == 2:
@@ -214,6 +225,7 @@ def search_messages(query):
             "text": message.get("text"),
             "user": get_user_name(message.get("user")),
             "ts": message.get("ts")
+            "url": message.get("permalink")
         })
     return result
 
