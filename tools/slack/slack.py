@@ -146,6 +146,16 @@ def print_unread_messages():
 
     return inbox
 
+def process_unread_messages():
+    unread = print_unread_messages()
+    if not unread:
+        return {}
+    #group messages by channel
+    grouped = {}
+    for message in unread:
+        messages = grouped.setdefault(message["channel"], [])
+        messages.append(message)
+    return grouped
 
 if __name__ == "__main__":
     print_unread_messages()
