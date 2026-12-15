@@ -11,7 +11,7 @@ from ai import ask_ai
 client = WebClient(
     token=os.environ.get("SLACK_USER_TOKEN")
 )
-client.retry_handler.append(
+client.retry_handlers.append(
     RateLimitErrorRetryHandler(max_retry_count=2)
 )
 
@@ -150,7 +150,7 @@ def print_unread_messages():
 def process_unread_messages():
     unread = print_unread_messages()
     if not unread:
-        return {}
+        return {}, {}
     #group messages by channel
     grouped = {}
     dms = {}
@@ -183,6 +183,14 @@ def summarize_unread():
         return {"summary": summary_text, "direct_messages_summary": smart_response}
 
     return {"summary": summary_text, "direct_messages_summary": "No unread direct messages."}
+
+def summarize_channel(channel_id):
+    selected_channel = channel_id
+    unread_messages = get_unread_messages(selected_channel)
+    if not unread_messages:
+        return "No unread messages in this channel."
+    summary = ask_ai(f"summarize the following messages: {unread_messages}", "This is the user's slack channel unread messages. Summarize them in a concise manner, highlighting any important points or actions required.")
+    return summary
 
 if __name__ == "__main__":
     print_unread_messages()
