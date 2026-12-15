@@ -17,6 +17,7 @@ except ModuleNotFoundError as error:
         raise
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from ai import ask_ai
+from threading import Thread, Lock
 
 client = WebClient(
     token=os.environ.get("SLACK_USER_TOKEN")
@@ -24,6 +25,15 @@ client = WebClient(
 client.retry_handlers.append(
     RateLimitErrorRetryHandler(max_retry_count=2)
 )
+
+inbox_cache = None
+cache_time = 0
+CACHE_DURATION = 300
+
+cache_lock = Lock()
+refreshing = False
+retry_at = 0
+cache_error = None
 
 
 @lru_cache(maxsize=2048)
@@ -105,7 +115,7 @@ def get_unread_messages(channel_id):
 
             last_read = response["channel"].get("last_read")
 
-            if not last_read:
+            if not last_read or last_read == "0000000000.000000":
                 return None
 
             if not re.fullmatch(r"\d+\.\d{6}", str(last_read)):
@@ -168,6 +178,21 @@ def print_unread_messages():
 
     return inbox
 
+def refresh_inbox():
+    global inbox_cache, cache_time, refreshing, retry_at, cache_error
+    
+    try:
+        messages = print_unread_messages()
+        with cache_lock:
+            inbox_cache = messages
+            cache_time = time.monotonic()
+            cache_error = None
+    except Exception as e:
+        with cache_lock:
+            cache_error = str(e)
+    finally:
+        with cache_lock:
+            refreshing = False
 def process_unread_messages():
     unread = print_unread_messages()
     if not unread:
@@ -224,7 +249,7 @@ def search_messages(query):
             "channel": message.get("channel", {}).get("name"),
             "text": message.get("text"),
             "user": get_user_name(message.get("user")),
-            "ts": message.get("ts")
+            "ts": message.get("ts"),
             "url": message.get("permalink")
         })
     return result
