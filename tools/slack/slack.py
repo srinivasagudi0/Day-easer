@@ -203,7 +203,7 @@ def refresh_inbox():
             refreshing = False
 
 def get_cached_inbox():
-    global refreshing
+    global refreshing, scanned, total_conversations
 
     with cache_lock:
         now = time.monotonic()
@@ -215,6 +215,9 @@ def get_cached_inbox():
 
         if expired and not refreshing and now >= retry_at:
             refreshing = True
+            scanned = 0
+            total_conversations = 0
+            partial_cache.clear()
 
             Thread(
                 target=refresh_inbox,
@@ -222,8 +225,14 @@ def get_cached_inbox():
             ).start()
 
         return {
-            "messages": inbox_cache,
+            "messages": (
+                partial_cache.copy()
+                if refreshing or inbox_cache is None
+                else inbox_cache.copy()
+            ),
             "refreshing": refreshing,
+            "scanned": scanned,
+            "total": total_conversations,
             "error": cache_error
         }
 
