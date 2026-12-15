@@ -9,7 +9,8 @@ from tempfile import TemporaryDirectory
 from werkzeug.utils import secure_filename
 from io import BytesIO
 from tools.git_undo.git_undo import get_commits, preview_changes, restore_commit
-
+from tools.slack.slack import process_unread_messages
+from ai import ask_ai
 app = Flask(__name__)
 flask_cors.CORS(app, origins=["http://localhost:3000"])
 
@@ -199,6 +200,19 @@ def git_restore():
         "branch": restore_commit(
             data["path"], data["commit"]
         )
+    }
+
+@app.route("/api/inbox/review")
+def inbox_review():
+    #return total unread, uneread dms, and then ask ai dm intel
+    total_unread, unread_dm = process_unread_messages()
+    total_unread = len(total_unread)
+    dm_intel = ask_ai(unread_dm, "Summarize this, catogorize and use blended quotes and give an intelligent summary.")
+    unread_dm = len(unread_dm)
+    return {
+        "unread_count": total_unread,
+        "dm_count": unread_dm,
+        "direct_message_summary": dm_intel
     }
 
 if __name__ == '__main__':
