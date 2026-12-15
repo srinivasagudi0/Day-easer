@@ -187,6 +187,12 @@ def refresh_inbox():
             inbox_cache = messages
             cache_time = time.monotonic()
             cache_error = None
+    except SAE as e:
+        with cache_lock:
+            cache_error = e.response.get("error")
+            if cache_error == "ratelimited":
+                delay = int(e.response.headers.get("Retry-After"))
+                retry_at = time.monotonic() + delay
     except Exception as e:
         with cache_lock:
             cache_error = str(e)
