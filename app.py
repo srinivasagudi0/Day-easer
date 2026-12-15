@@ -11,6 +11,7 @@ from io import BytesIO
 from tools.git_undo.git_undo import get_commits, preview_changes, restore_commit
 from tools.slack.slack import process_unread_messages
 from ai import ask_ai
+from tools.slack.slack import get_cached_inbox as gci
 app = Flask(__name__)
 flask_cors.CORS(app, origins=["http://localhost:3000"])
 
@@ -205,6 +206,14 @@ def git_restore():
 @app.route("/api/inbox/review")
 def inbox_review():
     #return total unread, uneread dms, and then ask ai dm intel
+    cache = gci()
+
+    if cache["messages"] is None:
+        return {
+            "loading": cache["refreshing"],
+            "error": cache["error"]
+        }, 202 if cache["refreshing"] else 503
+    
     total_unread, unread_dm = process_unread_messages()
     if unread_dm:
         dm_intel = ask_ai(str(unread_dm), "Summarize this, catogorize and use blended quotes and give an intelligent summary.")

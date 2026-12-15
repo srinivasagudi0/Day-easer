@@ -4,11 +4,23 @@ const dmSummary = document.getElementById("dmSummary");
 
 async function getHome() {
     try {
-        const response = await fetch("http://127.0.0.1:5000/api/inbox/review");
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
+        const response = await fetch(
+            "http://127.0.0.1:5000/api/inbox/review"
+        );
+
         const data = await response.json();
+
+        if (data.loading) {
+            unreadNo.textContent = "...";
+            dmNo.textContent = "...";
+            dmSummary.textContent = "Scanning Slack...";
+            setTimeout(getHome, 5000);
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(data.error || `HTTP ${response.status}`);
+        }
 
         unreadNo.textContent = data.unread_count;
         dmNo.textContent = data.dm_count;
@@ -21,5 +33,4 @@ async function getHome() {
 }
 
 getHome();
-
-function ref
+getHome();
