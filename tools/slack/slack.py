@@ -192,5 +192,21 @@ def summarize_channel(channel_id):
     summary = ask_ai(f"summarize the following messages: {unread_messages}", "This is the user's slack channel unread messages. Summarize them in a concise manner, highlighting any important points or actions required.")
     return summary
 
+def search_messages(query):
+    response = client.search_messages(query=query, count=20, sort="timestamp", sort_dir="desc")
+    if not response:
+        return []
+    result = []
+
+    for message in response.get("messages", {}).get("matches", []):
+        result.append({
+            "channel": message.get("channel", {}).get("name"),
+            "text": message.get("text"),
+            "user": get_user_name(message.get("user")),
+            "ts": message.get("ts")
+        })
+    return result
+
+
 if __name__ == "__main__":
     print_unread_messages()
