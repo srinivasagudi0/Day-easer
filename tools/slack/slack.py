@@ -6,6 +6,7 @@ from slack_sdk.errors import SlackApiError as SAE
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from slack_sdk.http_retry.builtin_handlers import RateLimitErrorRetryHandler
+from ai import ask_ai
 
 client = WebClient(
     token=os.environ.get("SLACK_USER_TOKEN")
@@ -156,6 +157,23 @@ def process_unread_messages():
         messages = grouped.setdefault(message["channel"], [])
         messages.append(message)
     return grouped
+
+def summarize_unread():
+    grouped = process_unread_messages()
+    
+    # stats info
+    summary = {}
+    for channel, messages in grouped.items():
+        summary[channel] = {
+            "count": len(messages),
+            "messages": messages
+        }
+    summary_text = ""
+    for channel, data in summary.items():
+        summary_text += f"\nChannel: {channel}\n"
+        summary_text += f"Unread Messages: {data['count']}\n"
+        for message in data["messages"]:            summary_text += f"- {message['sender']}: {message['text']}\n"
+    return summary
 
 if __name__ == "__main__":
     print_unread_messages()
