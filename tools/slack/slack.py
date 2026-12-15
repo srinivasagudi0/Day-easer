@@ -193,8 +193,34 @@ def refresh_inbox():
     finally:
         with cache_lock:
             refreshing = False
+
+def get_cached_inbox():
+    global refreshing
+
+    with cache_lock:
+        now = time.monotonic()
+
+        expired = (
+            inbox_cache is None
+            or now - cache_time >= CACHE_DURATION
+        )
+
+        if expired and not refreshing and now >= retry_at:
+            refreshing = True
+
+            Thread(
+                target=refresh_inbox,
+                daemon=True
+            ).start()
+
+        return {
+            "messages": inbox_cache,
+            "refreshing": refreshing,
+            "error": cache_error
+        }
+
 def process_unread_messages():
-    unread = print_unread_messages()
+    unread = get_cached_inbox().get("messages", [])
     if not unread:
         return {}, {}
     #group messages by channel
