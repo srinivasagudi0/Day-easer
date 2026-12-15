@@ -11,7 +11,7 @@ from ai import ask_ai
 client = WebClient(
     token=os.environ.get("SLACK_USER_TOKEN")
 )
-client.retryhandler.append(
+client.retry_handler.append(
     RateLimitErrorRetryHandler(max_retry_count=2)
 )
 
@@ -153,13 +153,17 @@ def process_unread_messages():
         return {}
     #group messages by channel
     grouped = {}
+    dms = {}
     for message in unread:
+        if message["type"] == "Direct Message":
+            dms.setdefault(message["channel"], []).append(message)
+            continue
         messages = grouped.setdefault(message["channel"], [])
         messages.append(message)
-    return grouped
+    return grouped, dms
 
 def summarize_unread():
-    grouped = process_unread_messages()
+    grouped, dms = process_unread_messages()
     
     # stats info
     summary = {}
@@ -168,12 +172,17 @@ def summarize_unread():
             "count": len(messages),
             "messages": messages
         }
-    summary_text = ""
+    summary_text = ""    
     for channel, data in summary.items():
         summary_text += f"\nChannel: {channel}\n"
         summary_text += f"Unread Messages: {data['count']}\n"
         for message in data["messages"]:            summary_text += f"- {message['sender']}: {message['text']}\n"
-    return summary
+
+    if dms:
+        smart_response = ask_ai(f"summarize the {dms}", "You are a helpful assistant that summarizes unread direct messages from Slack. Provide a concise summary of the messages, including the sender and the content. Tell if any action is required or it is just informational or chill.")
+        return {"summary": summary_text, "direct_messages_summary": smart_response}
+
+    return {"summary": summary_text, "direct_messages_summary": "No unread direct messages."}
 
 if __name__ == "__main__":
     print_unread_messages()
