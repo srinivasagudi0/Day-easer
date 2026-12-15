@@ -242,6 +242,6 @@ def ask_slack(question, consent=False):
 
 if __name__ == "__main__":
     print(ask_slack(
-        "When is the Phantom payout?",
+        "what is the payout rate?",
         consent=True
     ))
