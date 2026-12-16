@@ -1,0 +1,39 @@
+<html>
+    <head>
+        <title>StarCrawler</title>
+    </head>
+    <body>
+        <input id="uri" type="url" placeholder="Website URL">
+
+        <textarea id="questions" placeholder="What do you want to know or unsure about?"></textarea>
+        <button onclick="analyze()">Analyze</button>
+        <pre id="output"></pre>
+
+        <script>
+            async function analyze() {
+                const result = document.getElementById('output');
+                
+                if (!confirm('Send webpage content to OpenAI?')) return;
+
+                result.textContent = 'Analyzing...';
+
+                try {
+                    const response = await fetch("http://127.0.0.1:5000/api/crawl", {
+                        method: "POST",
+                        heasers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            url: document.getElementById('uri').value,
+                            questions: document.getElementById('questions').value 
+                        })
+                    });
+                    const data = await response.json();
+                    result.textContent = JSON.stringify(data);
+                } catch (error) {
+                    result.textContent = 'Error: ' + error.message;
+                }
+            }
+        </script>
+    </body>
+</html>

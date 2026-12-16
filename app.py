@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from werkzeug.utils import secure_filename
 from io import BytesIO
 from tools.git_undo.git_undo import get_commits, preview_changes, restore_commit
+from tools.smart_agent.crawler import crawl_page
 app = Flask(__name__)
 flask_cors.CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000"])
 
@@ -203,6 +204,16 @@ def git_restore():
         "branch": restore_commit(
             data["path"], data["commit"]
         )
+    }
+
+@app.route("/api/crawl", methods=["POST"])
+def crawl_web():
+    data = request.json()
+    url = data["uri"]
+    question = data.get("question", "")
+    response = crawl_page(url, question)
+    return {
+        "repsonse": response
     }
 
 if __name__ == '__main__':

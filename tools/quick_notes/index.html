@@ -14,28 +14,30 @@
         textarea {
             min-width: 99%;
             min-height: 50vh;
-            margin-bottom: 20px;
+            margin-bottom: 10px;
             font-size: 20px;
             border: 1px solid #060000;
+            padding: 3px;
         }
         button {
             font-size: 15px;
             margin-right: 10px;
             cursor: pointer;
             background-color: aqua;
-            border: 1px solid #060000;
+            border: 1px solid #d8bb3c;
+            border-radius: 20px;
         }
         button:hover {
-            background-color: #00b3ff;
+            background-color: #001b27;
         }
     </style>
     <body>
         <h1>Quick Notes</h1>
         <textarea id="notes" placeholder="Write anything here..."></textarea>
         
-        <button onclick="copyNotes()">Copy</button>
+        <button onclick="copyNotes()">©️opy</button>
         <button onclick="clearNotes()">Clear</button>
-        <button onclick="downloadNotes()">Download</button>
+        <button onclick="downloadNotes()">⬇</button>
         
         <script>
             const notes = document.getElementById("notes");

@@ -1,13 +1,77 @@
 <html>
     <head>
         <title>Day-easer</title>
-        
+
     </head>
+    <style>
+        h1 {
+            color:red;
+            font-size: 2.5rem;
+        }
+        button {
+            font-size: 1rem;
+            margin: 10px;
+            display: flex;
+            border-radius: 10px;
+            padding:5;
+        }
+        #create-repo {
+            color: green;
+            background-color: rgba(255, 255, 0, 0.715);
+            border-color: rgb(10, 84, 149);
+        }
+        #text-formatter {
+            color: rgba(255, 0, 0, 0.856);
+            background-color: rgba(137, 43, 226, 0.753);
+        }
+        #quick-note {
+            color: rgb(141, 93, 2);
+            background-color: rgba(255, 166, 0, 0.534);
+            border-color: rgb(170, 89, 3);
+        }
+        #coding-mode {
+            color:rgb(0, 136, 255);
+            background-color: black;
+            border-color: violet;
+        }
+        #file-converter {
+            color:rgb(255, 204, 0);
+            background-color: rgb(12, 155, 165);
+            border-color: rgb(134, 238, 130);
+        }
+        #clipboard-history {
+            color:rgb(157, 255, 0);
+            background-color: rgb(133, 101, 229);
+            border-color: rgb(238, 130, 130);
+        }
+        #git-undo {
+            color:blanchedalmond;
+            background-color: cadetblue;;
+        }
+        #smart-agent {
+            color: rgb(225, 7, 232);
+            background-color: aqua;
+        }
+    </style>
     <body>
         <h1>Welcome to Day-easer</h1>
         <p>Less friction in your daily tasks.</p>
-
-        <button onclick="window.location.href='tools/repository_creation/index.html'">Create Repository</button>
+        <div id="tools">
+            <button id="create-repo" onclick="openPages('repository_creation')">Create Repository</button>
+            <button id="text-formatter" onclick="openPages('mla')">Paper Formatter</button>
+            <button id="quick-note" onclick="openPages('quick_notes')">Quick Note</button>
+            <button id="coding-mode" onclick="openPages('coding_mode')">Coding Mode</button>
+            <button id="file-converter" onclick="openPages('file_converter')">File Converter</button>
+            <button id="clipboard-history" onclick="openPages('clipboard_history')">Clipboard History</button>
+            <button id="git-undo" onclick="openPages('git_undo')">Git Undo</button>
+            <button id="smart-agent" onclick="openPages('smart_agent')">Ask about Website</button>
+        </div>
         <script src="script.js"></script>
     </body>
+    <script>
+        function openPages(page) {
+            return window.location.href = "tools/" + page + "/index.html"
+        }
+    </script>
 </html>
+onclick="window.location.href='tools/repository_creation/index.html'"

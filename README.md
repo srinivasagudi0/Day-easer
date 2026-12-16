@@ -1,36 +1,26 @@
 # Day-easer
 
-Less friction in your life.
+Less friction in your life. It is a simple tool with multiple repetitive tools. Personally, it solves many of my problems.
 
-## Slack Intelligence setup
+## Features
 
-Install the Slack dependencies:
+- Creates repo by clicking a button and get it cloned to right onto your computer. *It will ask some questions, but still better than normal process*
 
-```bash
-python -m pip install flask flask-cors slack-sdk openai
-```
+- Format your text without getting cookies, or signing to random website. I always try to format but at the last second, it asks me for my email to let me copy format.
 
-Run `python app.py` from the project root and open `tools/slack/index.html`
-(serve the project with a local static server if the browser blocks `file://`).
+- Quick Note with memory. It is simple and clean.
 
-Set tokens in the environment, never in source files:
+- Coding mode. Opens everything you want to code with single button. *You should select what all applications you want to open beforehand.*
 
-```bash
-export SLACK_USER_TOKEN=xoxp-...
-export OPENAI_API_KEY=...
-```
+- File Converter without any problems listed before. NO signing in, cookies or premium. No stress, simplistic as possible.
 
-The persistent cache is `data/slack_cache.sqlite3`; use `SLACK_CACHE_DB` to
-move it. `DAYEASER_API_KEY` optionally protects local Slack routes with the
-`X-DayEaser-Key` header.
+- Clipboard History that only remembers from when you start the session and to where you end it.
 
-The Slack user token needs conversation read/history scopes for the user's
-DMs and channels. Ask AI needs `search:read`; Mark read needs
-`conversations:write`.
+- Git Undo to help me get a commit back with no need remember or test using git commands like a scientist.
 
-Optional live updates use Socket Mode. Enable it in the Slack app, create an
-app token with `connections:write`, then set `SLACK_SOCKET_MODE_ENABLED=true`
-and `SLACK_APP_TOKEN=xapp-...`. Subscribe to `message.channels`,
-`message.groups`, `message.im`, and `message.mpim`. Read-marker events are not
-available in every Slack configuration, so the UI reports partial or
-unavailable counts instead of showing a false zero.
+- Ask about a website, basically send it forms, websites or  anything you are seeing it can see and ask a question. *Not very ideal for images*
+
+## ScreenShots
+
+
+This is a simple project, once it gets approved I will add more to it, this is a promise 🤝. Until then, I will try to find what other tasks cause friction. Thanks for using!

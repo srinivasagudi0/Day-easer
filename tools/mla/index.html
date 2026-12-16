@@ -2,23 +2,61 @@
     <head>
         <title>MLA Formatter</title>
     </head>
+    <style>
+        body {
+            min-height: 100vh;
+            background-color: black;
+        }
+        h1 {
+            text-align: center;
+            color: rgba(172, 255, 47, 0.395);
+            background-color: black;
+        }
+        label {
+            color: white;
+        }
+        button {
+            background-color: green;
+            font-size: 2rem;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        textarea {
+            min-width: 100%;
+            min-height: 200px;
+            margin-bottom: 10px;
+
+        }
+        
+    </style>
     <body>
         <h1>Paper Formatter</h1>
 
         <label>Choose your format</label>
-        <select id="format">
-            <option value="mla">MLA</option>
-            <option value="apa">APA</option>
-            <option value="chicago">Chicago</option>
-        </select>
-        <input id="studentName" placeholder="Full Name">
-        <input id="teacher" placeholder="Teacher">
-        <input id="course" placeholder="Course">
-        <input id="date" type="date" placeholder="Date">
-        <input id="title" placeholder="Title">
+        <br/>
+        <form>
+            <select id="format">
+                <option value="mla">MLA</option>
+                <option value="apa">APA</option>
+                <option value="chicago">Chicago</option>
+            </select>
+            <input id="studentName" placeholder="Full Name">
 
-        <textarea id="essay" placeholder="Paste your essay || Not needed!"></textarea>
-        <button onclick="generate()">Generate Document</button>
+            <input id="teacher" placeholder="Teacher">
+
+            <input id="course" placeholder="Course">
+            <input id="date" type="date" placeholder="Date">
+            <input id="title" placeholder="Title">
+
+            <textarea id="essay" placeholder="Paste your essay || Not needed!"></textarea>
+            <button onclick="generate()">Generate Document</button>
+        </form>
         <pre id="output"></pre>
         <script>
             function generate() {
