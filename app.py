@@ -3,13 +3,6 @@ import os
 from flask import Flask, request, send_file
 import flask_cors
 import subprocess
-from tools.slack.slack import (
-    announcements as slack_announcements,
-    ask_slack,
-    get_cached_inbox,
-    mark_read as slack_mark_read,
-    summarize_unread,
-)
 from pathlib import Path
 from tools.clipboard_history import clipboard
 try:
@@ -25,14 +18,6 @@ from tools.git_undo.git_undo import get_commits, preview_changes, restore_commit
 app = Flask(__name__)
 flask_cors.CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000"])
 
-
-def _local_slack_request_allowed():
-    """Slack data routes are local-only, with an optional shared local key."""
-    remote = request.remote_addr
-    if remote and remote not in {"127.0.0.1", "::1", "localhost"}:
-        return False
-    expected_key = os.environ.get("DAYEASER_API_KEY")
-    return not expected_key or request.headers.get("X-DayEaser-Key") == expected_key
 
 @app.route('/api/health')
 def health():
@@ -76,49 +61,6 @@ def create_repo():
         return {'message': 'Repository created and cloned successfully', 'repo_url': repo_url, 'clone_path': clone_path}, 200
     except Exception as e:
         return {'error': str(e)}, 500
-
-@app.route('/api/slack/unread')
-def slack_unread():
-    return get_cached_inbox()
-
-
-@app.route('/api/slack/refresh', methods=['POST'])
-def slack_refresh():
-    return get_cached_inbox(force_refresh=True)
-
-
-@app.route('/api/slack/channels')
-def slack_channels():
-    snapshot = get_cached_inbox()
-    return {'conversations': snapshot['conversations'], 'messages': snapshot['messages'], 'count_status': snapshot['count_status'], 'error': snapshot['error']}
-
-
-@app.route('/api/slack/announcements')
-def slack_announcements_route():
-    snapshot = get_cached_inbox()
-    return {'messages': slack_announcements(), 'count_status': snapshot['count_status'], 'error': snapshot['error']}
-
-
-@app.route('/api/slack/summarize-dms', methods=['POST'])
-def slack_summarize_dms():
-    data = request.get_json(silent=True) or {}
-    return summarize_unread(consent=data.get('consent') is True)
-
-
-@app.route('/api/slack/ask', methods=['POST'])
-def slack_ask():
-    data = request.get_json(silent=True) or {}
-    result = ask_slack(data.get('question'), consent=data.get('consent') is True)
-    return result, (400 if result.get('error') in {'consent_required', 'question_required'} else 200)
-
-
-@app.route('/api/slack/mark-read', methods=['POST'])
-def slack_mark_read_route():
-    data = request.get_json(silent=True) or {}
-    channel_id = data.get('channel_id')
-    if not isinstance(channel_id, str) or not channel_id:
-        return {'error': 'channel_id is required'}, 400
-    return slack_mark_read(channel_id, data.get('ts'))
 
 def get_apps():
     result = subprocess.run(
@@ -198,8 +140,6 @@ def clipboard_clear():
 
 @app.before_request
 def project_clipboard():
-    if request.path.startswith(("/api/slack", "/api/inbox")) and not _local_slack_request_allowed():
-        return {"error": "Forbidden"}, 403
     if request.path.startswith("/api/clipboard"):
         if request.headers.get("Origin") != "http://localhost:3000":
             return {"error": "Forbidden"}, 403
@@ -264,10 +204,6 @@ def git_restore():
             data["path"], data["commit"]
         )
     }
-
-@app.route("/api/inbox/review")
-def inbox_review():
-    return get_cached_inbox()
 
 if __name__ == '__main__':
     app.run(host=os.environ.get('DAYEASER_HOST', '127.0.0.1'), port=int(os.environ.get('DAYEASER_PORT', '5000')))
