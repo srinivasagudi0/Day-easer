@@ -1,5 +1,6 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
+data/slack_cache.sqlite3*
 *.py[codz]
 *$py.class
 

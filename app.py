@@ -1,19 +1,38 @@
+import os
+
 from flask import Flask, request, send_file
 import flask_cors
 import subprocess
-from tools.slack.slack import print_unread_messages
+from tools.slack.slack import (
+    announcements as slack_announcements,
+    ask_slack,
+    get_cached_inbox,
+    mark_read as slack_mark_read,
+    summarize_unread,
+)
 from pathlib import Path
 from tools.clipboard_history import clipboard
-from tools.file_converter.converter import convert_image, convert_media
+try:
+    from tools.file_converter.converter import convert_image, convert_media
+except ModuleNotFoundError as error:
+    if error.name != "pillow_heif":
+        raise
+    convert_image = convert_media = None
 from tempfile import TemporaryDirectory
 from werkzeug.utils import secure_filename
 from io import BytesIO
 from tools.git_undo.git_undo import get_commits, preview_changes, restore_commit
-from tools.slack.slack import process_unread_messages
-from ai import ask_ai
-from tools.slack.slack import get_cached_inbox as gci
 app = Flask(__name__)
-flask_cors.CORS(app, origins=["http://localhost:3000"])
+flask_cors.CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000"])
+
+
+def _local_slack_request_allowed():
+    """Slack data routes are local-only, with an optional shared local key."""
+    remote = request.remote_addr
+    if remote and remote not in {"127.0.0.1", "::1", "localhost"}:
+        return False
+    expected_key = os.environ.get("DAYEASER_API_KEY")
+    return not expected_key or request.headers.get("X-DayEaser-Key") == expected_key
 
 @app.route('/api/health')
 def health():
@@ -60,7 +79,46 @@ def create_repo():
 
 @app.route('/api/slack/unread')
 def slack_unread():
-    return {'messages': print_unread_messages()}
+    return get_cached_inbox()
+
+
+@app.route('/api/slack/refresh', methods=['POST'])
+def slack_refresh():
+    return get_cached_inbox(force_refresh=True)
+
+
+@app.route('/api/slack/channels')
+def slack_channels():
+    snapshot = get_cached_inbox()
+    return {'conversations': snapshot['conversations'], 'messages': snapshot['messages'], 'count_status': snapshot['count_status'], 'error': snapshot['error']}
+
+
+@app.route('/api/slack/announcements')
+def slack_announcements_route():
+    snapshot = get_cached_inbox()
+    return {'messages': slack_announcements(), 'count_status': snapshot['count_status'], 'error': snapshot['error']}
+
+
+@app.route('/api/slack/summarize-dms', methods=['POST'])
+def slack_summarize_dms():
+    data = request.get_json(silent=True) or {}
+    return summarize_unread(consent=data.get('consent') is True)
+
+
+@app.route('/api/slack/ask', methods=['POST'])
+def slack_ask():
+    data = request.get_json(silent=True) or {}
+    result = ask_slack(data.get('question'), consent=data.get('consent') is True)
+    return result, (400 if result.get('error') in {'consent_required', 'question_required'} else 200)
+
+
+@app.route('/api/slack/mark-read', methods=['POST'])
+def slack_mark_read_route():
+    data = request.get_json(silent=True) or {}
+    channel_id = data.get('channel_id')
+    if not isinstance(channel_id, str) or not channel_id:
+        return {'error': 'channel_id is required'}, 400
+    return slack_mark_read(channel_id, data.get('ts'))
 
 def get_apps():
     result = subprocess.run(
@@ -140,6 +198,8 @@ def clipboard_clear():
 
 @app.before_request
 def project_clipboard():
+    if request.path.startswith(("/api/slack", "/api/inbox")) and not _local_slack_request_allowed():
+        return {"error": "Forbidden"}, 403
     if request.path.startswith("/api/clipboard"):
         if request.headers.get("Origin") != "http://localhost:3000":
             return {"error": "Forbidden"}, 403
@@ -153,6 +213,8 @@ def convert_file():
 
     if not file or not file.filename or not target:
         return {"error": "Missing file or format"}, 400
+    if convert_image is None:
+        return {"error": "File conversion dependencies are not installed"}, 503
 
     try:
         with TemporaryDirectory() as folder:
@@ -205,28 +267,7 @@ def git_restore():
 
 @app.route("/api/inbox/review")
 def inbox_review():
-    #return total unread, uneread dms, and then ask ai dm intel
-    cache = gci()
-
-    if cache["messages"] is None:
-        return {
-            "loading": cache["refreshing"],
-            "error": cache["error"]
-        }, 202 if cache["refreshing"] else 503
-    
-    total_unread, unread_dm = process_unread_messages()
-    if unread_dm:
-        dm_intel = ask_ai(str(unread_dm), "Summarize this, catogorize and use blended quotes and give an intelligent summary.")
-    else:
-        dm_intel = "No unread direct messages."
-    channel_count = sum(len(msgs) for msgs in total_unread.values())
-    dm_count = sum(len(msgs) for msgs in unread_dm.values())
-
-    return {
-        "unread_count": channel_count + dm_count,
-        "dm_count": dm_count,
-        "direct_message_summary": dm_intel
-    }
+    return get_cached_inbox()
 
 if __name__ == '__main__':
-    app.run()
+    app.run(host=os.environ.get('DAYEASER_HOST', '127.0.0.1'), port=int(os.environ.get('DAYEASER_PORT', '5000')))
