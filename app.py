@@ -24,44 +24,53 @@ flask_cors.CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000"])
 def health():
     return 'OK', 200
 
-@app.route('/api/create-repo', methods=['POST'])
+@app.route("/api/create-repo", methods=["POST"])
 def create_repo():
+    if request.headers.get("Origin") != "http://localhost:3000":
+        return {"error": "Forbidden"}, 403
+
+    data = request.get_json()
+    repo_name = data.get("repo_name")
+    repo_desc = data.get("repo_desc", "")
+    visibility = data.get("visibility")
+
+    if not repo_name:
+        return {"error": "Repository name required"}, 400
+
     try:
-        data = request.get_json()
-        repo_name = data.get('repo_name')
-        repo_desc = data.get('repo_desc')
-        visibility = data.get('visibility')
-        # lets see how to usegit in python 
-        try:
-            auth = subprocess.run(['gh', 'auth', 'status'], check=True, capture_output=True, text=True)
-            if auth.returncode != 0:
-                return {'error': 'GitHub CLI is not authenticated. Please run "gh auth login" in your terminal.'}, 401
-        except subprocess.CalledProcessError:
-            return {'error': 'GitHub CLI is not authenticated. Please run "gh auth login" in your terminal.'}, 401
+        subprocess.run(
+            ["gh", "auth", "status"],
+            check=True, capture_output=True
+        )
 
-            result = subprocess.run([
-                'gh', 'repo', 'create', repo_name, '--description', repo_desc, '--public' if visibility == 'public' else '--private'
-            ], check=True, capture_output=True, text=True)
-            repo_url = result.stdout.strip()
-        except subprocess.CalledProcessError as e:
-            if 'already exists' in e.stderr:
-                return {'error': 'Repository already exists'}, 400
-            return {'error': str(e)}, 500
+        location = subprocess.run(
+            ["osascript", "-e", "POSIX path of (choose folder)"],
+            capture_output=True, text=True, check=True
+        )
 
-        # repo is created, now clone
-        loacation = subprocess.run(['osascript', '-e', 'POSIX path of (choose folder)'], text=True, capture_output=True)
-        if loacation.returncode == 0:
-            clone_path = loacation.stdout.strip()
-            try:
-                subprocess.run(['git', 'clone', repo_url], cwd=clone_path, check=True)
-            except subprocess.CalledProcessError as e:
-                return {'error': str(e)}, 500
-        else:
-            return {'error': 'Failed to choose folder'}, 500
+        clone_path = location.stdout.strip()
 
-        return {'message': 'Repository created and cloned successfully', 'repo_url': repo_url, 'clone_path': clone_path}, 200
+        result = subprocess.run([
+            "gh", "repo", "create", repo_name,
+            "--description", repo_desc,
+            "--public" if visibility == "public" else "--private"
+        ], check=True, capture_output=True, text=True)
+
+        repo_url = result.stdout.strip()
+
+        subprocess.run(
+            ["git", "clone", repo_url],
+            cwd=clone_path, check=True
+        )
+
+        return {
+            "message": "Repository created and cloned successfully",
+            "repo_url": repo_url,
+            "clone_path": clone_path
+        }
+
     except Exception as e:
-        return {'error': str(e)}, 500
+        return {"error": str(e)}, 500
 
 def get_apps():
     result = subprocess.run(
