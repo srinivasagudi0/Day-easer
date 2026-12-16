@@ -22,5 +22,4 @@ Less friction in your life. It is a simple tool with multiple repetitive tools. 
 
 ## ScreenShots
 
-
 This is a simple project, once it gets approved I will add more to it, this is a promise 🤝. Until then, I will try to find what other tasks cause friction. Thanks for using!
