@@ -5,12 +5,13 @@
     <body>
         <h1>Git Undo</h1>
         <input id="path" placeholder="Enter the path to the repository">
-        <button id="loadCommits">Load project</button>
+        <button onclick="loadCommits()">Load project</button>
         <div id="commits"></div>
         <pre id="preview"></pre>
+        <p id="status"></p>
     </body>
     <script>
-        const API = "http://127:0.0.1:5000/api/git";
+        const API = "http://127.0.0.1:5000/api/git";
 
         async function gitRequest(endpoint, data) {
             const response = await fetch(`${API}${endpoint}`, {
@@ -29,7 +30,7 @@
             const path = document.getElementById("path").value;
             const list = document.getElementById("commits");
 
-            const data = await gitRequest("commits", { path });
+            const data = await gitRequest("commits", { repo_path: path });
 
             list.replaceChildren();
 

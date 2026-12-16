@@ -211,13 +211,13 @@ def crawl_web():
     if request.headers.get("Origin") != "http://localhost:3000":
         return {"error": "Forbidden"}, 403
     
-    data = request.json()
-    url = data["uri"]
+    data = request.get_json()
+    url = data["url"]
     question = data.get("question", "")
     try:
         response = crawl_page(url, question)
         return {
-            "repsonse": response
+            "answer": response
         }
     except Exception as e:
         return {"error": str(e)}, 500

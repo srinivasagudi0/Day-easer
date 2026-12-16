@@ -50,7 +50,7 @@ def restore_commit(repo_path, commit):
     branch = f"restore-{timestamp}"
 
     subprocess.run(
-        ["git", "checkout", "-c", branch, commit],
+        ["git", "switch", "-c", branch, commit],
         cwd=repo_path,
         check=True
     )
