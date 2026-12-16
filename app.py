@@ -208,13 +208,19 @@ def git_restore():
 
 @app.route("/api/crawl", methods=["POST"])
 def crawl_web():
+    if request.headers.get("Origin") != "http://localhost:3000":
+        return {"error": "Forbidden"}, 403
+    
     data = request.json()
     url = data["uri"]
     question = data.get("question", "")
-    response = crawl_page(url, question)
-    return {
-        "repsonse": response
-    }
+    try:
+        response = crawl_page(url, question)
+        return {
+            "repsonse": response
+        }
+    except Exception as e:
+        return {"error": str(e)}, 500
 
 if __name__ == '__main__':
     app.run(host=os.environ.get('DAYEASER_HOST', '127.0.0.1'), port=int(os.environ.get('DAYEASER_PORT', '5000')))

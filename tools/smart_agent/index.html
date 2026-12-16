@@ -20,16 +20,16 @@
                 try {
                     const response = await fetch("http://127.0.0.1:5000/api/crawl", {
                         method: "POST",
-                        heasers: {
+                        headers: {
                             "Content-Type": "application/json"
                         },
                         body: JSON.stringify({
                             url: document.getElementById('uri').value,
-                            questions: document.getElementById('questions').value 
+                            question: document.getElementById('questions').value 
                         })
                     });
                     const data = await response.json();
-                    result.textContent = JSON.stringify(data);
+                    result.textContent = data.answer || data.error;
                 } catch (error) {
                     result.textContent = 'Error: ' + error.message;
                 }
