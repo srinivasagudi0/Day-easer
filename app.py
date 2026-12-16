@@ -222,6 +222,8 @@ def crawl_web():
     
     data = request.get_json()
     url = data["url"]
+    if not url.startswith(("https://", "http://")):
+        return {"error": "Invalid website URL"}, 400
     question = data.get("question", "")
     try:
         response = crawl_page(url, question)
