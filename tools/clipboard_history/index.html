@@ -56,9 +56,17 @@
                 data.history.forEach(text => { const button = document.createElement("button"); button.className = "item"; button.textContent = text; button.onclick = async () => { try { await request("/copy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }); status.textContent = "Copied."; } catch (e) { status.textContent = e.message; } }; list.appendChild(button); });
             } catch (e) { status.textContent = e.message; }
         }
-        document.getElementById("start").onclick = async () => { await request("/start", { method: "POST" }); status.textContent = "Monitoring clipboard."; };
-        document.getElementById("stop").onclick = async () => { await request("/stop", { method: "POST" }); status.textContent = "Monitoring stopped."; };
+        async function loadStatus() {
+            try {
+                const data = await request("/status");
+                status.textContent = data.recording
+                    ? "Recording is ON. Starting also captures the text currently copied. Leaving this page does not stop recording."
+                    : "Recording is OFF. Old history is kept when recording stops.";
+            } catch (e) { status.textContent = e.message; }
+        }
+        document.getElementById("start").onclick = async () => { await request("/start", { method: "POST" }); await loadStatus(); await loadHistory(); };
+        document.getElementById("stop").onclick = async () => { await request("/stop", { method: "POST" }); await loadStatus(); };
         document.getElementById("clear").onclick = async () => { await request("/clear", { method: "POST" }); status.textContent = "History cleared."; await loadHistory(); };
-        loadHistory(); setInterval(loadHistory, 1000);
+        loadHistory(); loadStatus(); setInterval(loadHistory, 1000); setInterval(loadStatus, 2000);
     </script>
 </html>

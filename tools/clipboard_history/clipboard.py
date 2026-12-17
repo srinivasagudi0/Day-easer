@@ -44,9 +44,11 @@ def monitor_clipboard():
         stop_event.wait(1)
 
 def start_monitoring():
-    global monitor_thread
+    global monitor_thread, last_clipboard
     if monitor_thread and monitor_thread.is_alive():
         return
+    # Starting a session records whatever is currently on the clipboard.
+    last_clipboard = ""
     stop_event.clear()
     monitor_thread = threading.Thread(
         target=monitor_clipboard, daemon=True
@@ -61,6 +63,10 @@ def stop_monitoring():
     if monitor_thread and monitor_thread is not threading.current_thread():
         monitor_thread.join()
     monitor_thread = None
+
+
+def is_monitoring():
+    return bool(monitor_thread and monitor_thread.is_alive())
 
 
 if __name__ == "__main__":

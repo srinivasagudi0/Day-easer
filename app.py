@@ -8,16 +8,28 @@ from tools.clipboard_history import clipboard
 try:
     from tools.file_converter.converter import convert_image, convert_media
 except ModuleNotFoundError as error:
-    if error.name != "pillow_heif":
-        raise
     convert_image = convert_media = None
 from tempfile import TemporaryDirectory
 from werkzeug.utils import secure_filename
 from io import BytesIO
 from tools.git_undo.git_undo import get_commits, preview_changes, restore_commit
-from tools.smart_agent.crawler import crawl_page
+try:
+    from tools.smart_agent.crawler import crawl_page
+except ModuleNotFoundError as error:
+    if error.name != "playwright":
+        raise
+    crawl_page = None
 app = Flask(__name__)
 flask_cors.CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000"])
+
+
+def git_error(error):
+    if isinstance(error, subprocess.CalledProcessError):
+        detail = (error.stderr or error.stdout or "").strip()
+        return f"Git command failed: {detail or error}"
+    if isinstance(error, FileNotFoundError):
+        return "Repository folder was not found. Check the path and try again."
+    return str(error)
 
 
 @app.route('/api/health')
@@ -114,15 +126,18 @@ def start_coding():
     selected = data.get('apps', [])
     available = get_apps()
     launched = []
+    failed = []
 
     for name in selected:
         if name in available:
-            subprocess.run(
-                ["open", "-a", available[name]],
-                check=True
-            )
-            launched.append(name)
-    return {'launched': launched}, 200
+            try:
+                subprocess.run(["open", "-a", available[name]], check=True)
+                launched.append(name)
+            except (OSError, subprocess.CalledProcessError) as error:
+                failed.append({"app": name, "reason": str(error)})
+        else:
+            failed.append({"app": name, "reason": "Application was not found on this Mac."})
+    return {'launched': launched, 'failed': failed}, 200
 
 @app.route("/api/clipboard/history")
 def clipboard_history():
@@ -157,6 +172,10 @@ def clipboard_copy():
 def clipboard_clear():
     clipboard.clear_history()
     return {"success": True}
+
+@app.route("/api/clipboard/status")
+def clipboard_status():
+    return {"recording": clipboard.is_monitoring()}
 
 @app.before_request
 def project_clipboard():
@@ -205,43 +224,38 @@ def git_commits():
     if request.headers.get("Origin") != "http://localhost:3000":
         return {"error": "Forbidden"}, 403
     data = request.get_json()
-    return {"commits": get_commits(data.get("repo_path"))}
+    try:
+        return {"commits": get_commits(data.get("repo_path"))}
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        return {"error": git_error(error)}, 400
 
 @app.route("/api/git/preview", methods=["POST"])
 def git_preview():
     if request.headers.get("Origin") != "http://localhost:3000":
         return {"error": "Forbidden"}, 403
     data = request.get_json()
-    return {"changes": preview_changes(data["path"], data["commit"])}
+    try:
+        return {"changes": preview_changes(data["path"], data["commit"])}
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        return {"error": git_error(error)}, 400
 
 @app.route("/api/git/restore", methods=["POST"])
 def git_restore():
     if request.headers.get("Origin") != "http://localhost:3000":
         return {"error": "Forbidden"}, 403
     data = request.get_json()
-    return {
-        "branch": restore_commit(
-            data["path"], data["commit"]
-        )
-    }
+    try:
+        branch = restore_commit(data["path"], data["commit"])
+        return {"branch": branch, "message": f"Created and switched to {branch}."}
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        return {"error": git_error(error)}, 400
 
 @app.route("/api/crawl", methods=["POST"])
 def crawl_web():
     if request.headers.get("Origin") != "http://localhost:3000":
         return {"error": "Forbidden"}, 403
     
-    data = request.get_json()
-    url = data["url"]
-    if not url.startswith(("https://", "http://")):
-        return {"error": "Invalid website URL"}, 400
-    question = data.get("question", "")
-    try:
-        response = crawl_page(url, question)
-        return {
-            "answer": response
-        }
-    except Exception as e:
-        return {"error": str(e)}, 500
+    return {"error": "StarCrawler is not enabled in v1. It would send webpage text to OpenAI."}, 503
 
 if __name__ == '__main__':
     app.run(host=os.environ.get('DAYEASER_HOST', '127.0.0.1'), port=int(os.environ.get('DAYEASER_PORT', '5000')))

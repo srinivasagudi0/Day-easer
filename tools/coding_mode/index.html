@@ -122,6 +122,7 @@
         <h1>Coding Mode</h1>
         <button id="settingsButton" onclick="document.getElementById('settings').showModal(); loadApps()">⛭</button>
         <button id="startButton" onclick="startCoding()">Start Coding</button>
+        <p id="launchStatus" role="status"></p>
 
         <dialog id="settings">
             <h2>Settings</h2>
@@ -141,13 +142,22 @@
                     alert('Select applications in Settings first.')
                     return;
                 }
-                const response = await fetch('http://127.0.0.1:5000/api/start-coding', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ apps })
-                });
+                try {
+                    const response = await fetch('http://127.0.0.1:5000/api/start-coding', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ apps })
+                    });
+                    const result = await response.json();
+                    const opened = result.launched || [];
+                    const failed = result.failed || [];
+                    document.getElementById('launchStatus').textContent =
+                        `Opened: ${opened.length ? opened.join(', ') : 'none'}. ` +
+                        (failed.length ? `Failed: ${failed.map(item => `${item.app} (${item.reason})`).join('; ')}` : 'All selected apps opened.');
+                    if (!response.ok) throw new Error(result.error || 'Coding Mode failed');
+                } catch (error) {
+                    document.getElementById('launchStatus').textContent = error.message;
+                }
 
             }
 

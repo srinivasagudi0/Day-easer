@@ -4,7 +4,10 @@ import os
 
 
 def ask_ai(prompt, instructions):
-    client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        raise RuntimeError("OPENAI_API_KEY is missing. Add it before using AI tools.")
+    client = OpenAI(api_key=api_key)
     response = client.chat.completions.create(
         model = "gpt-4o-mini",
         messages = [

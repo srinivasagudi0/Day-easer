@@ -3,6 +3,8 @@ from datetime import datetime
 
 
 def get_commits(repo_path):
+    if not repo_path:
+        raise ValueError("Enter a repository folder path.")
     result = subprocess.run(
         [
             "git", "log",  "-50",
@@ -44,7 +46,7 @@ def restore_commit(repo_path, commit):
         check=True
     )
     if status.stdout.strip():
-        raise ValueError("Save or commit your chnages first.")
+        raise ValueError("This repository has uncommitted changes. Commit or stash them, then try again.")
 
     timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
     branch = f"restore-{timestamp}"

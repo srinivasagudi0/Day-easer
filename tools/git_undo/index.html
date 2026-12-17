@@ -8,6 +8,7 @@
         <button onclick="loadCommits()">Load project</button>
         <div id="commits"></div>
         <pre id="preview"></pre>
+        <button id="restore" hidden>Create recovery branch</button>
         <p id="status"></p>
     </body>
     <script>
@@ -22,8 +23,9 @@
                 body: JSON.stringify(data)
             });
             if (!response.ok) {
-                throw new Error("Git operation failed");
-            }     
+                const data = await response.json().catch(() => ({}));
+                throw new Error(data.error || "Git operation failed");
+            }
             return response.json();
         }
     async function loadCommits() {
@@ -42,13 +44,8 @@
 
             data.commits.forEach(commit => {
                 const button = document.createElement("button");
-
-                button.textContent =
-                    `${commit.hash} — ${commit.message}`;
-
-                button.onclick = () =>
-                    selectCommit(path, commit.hash);
-
+                button.textContent = `${commit.hash} — ${commit.message} (Preview)`;
+                button.onclick = () => previewCommit(path, commit.hash);
                 list.appendChild(button);
             });
 
@@ -60,31 +57,26 @@
         }
     }
 
-        async function selectCommit(path, commit) {
-            const data = await gitRequest("preview", {
-                path, commit
-            });
-
-            document.getElementById("preview").textContent =
-                data.changes;
-
-            if (!confirm(`Restore commit ${commit} in a new branch?`)) {
-                return;
-            }
-
+        let selected = null;
+        async function previewCommit(path, commit) {
             try {
-                const result = await gitRequest("restore", {
-                    path, commit
-                });
-
-                document.getElementById("status").textContent =
-                    `Restored to ${result.branch}`;
-
-                loadCommits();
-
+                const data = await gitRequest("preview", { path, commit });
+                document.getElementById("preview").textContent = data.changes || "No file changes.";
+                selected = { path, commit };
+                document.getElementById("restore").hidden = false;
+                document.getElementById("status").textContent = "Preview ready. Review it before creating a recovery branch.";
             } catch (error) {
-                alert(error.message);
+                document.getElementById("status").textContent = error.message + " Check that the path is a Git repository.";
             }
         }
+        document.getElementById("restore").onclick = async () => {
+            if (!selected || !confirm("Create a recovery branch and switch to it?")) return;
+            try {
+                const result = await gitRequest("restore", selected);
+                document.getElementById("status").textContent = result.message || `Created and switched to ${result.branch}.`;
+                document.getElementById("restore").hidden = true;
+                loadCommits();
+            } catch (error) { document.getElementById("status").textContent = error.message; }
+        };
     </script>
 </html>
