@@ -58,13 +58,23 @@ def create_repo():
 
         repo_url = result.stdout.strip()
 
-        subprocess.run(
-            ["git", "clone", repo_url],
-            cwd=clone_path, check=True
-        )
+        try:
+            subprocess.run(
+                ["git", "clone", repo_url],
+                cwd=clone_path, check=True, capture_output=True, text=True
+            )
+        except subprocess.CalledProcessError as error:
+            return {
+                "error": "Repository was created, but cloning failed.",
+                "repo_created": True,
+                "repo_url": repo_url,
+                "clone_path": clone_path,
+                "clone_error": error.stderr or str(error)
+            }, 207
 
         return {
             "message": "Repository created and cloned successfully",
+            "repo_created": True,
             "repo_url": repo_url,
             "clone_path": clone_path
         }

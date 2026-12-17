@@ -47,6 +47,15 @@
         #create_repo_btn:hover {
             background-color: #45a049;
         }
+        #result {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+        }
+        #result.success { background: #d8f3dc; color: #155724; }
+        #result.warning { background: #fff3cd; color: #856404; }
+        #result.error { background: #f8d7da; color: #721c24; }
 
     </style>
     <button onclick="window.location.href='../../index.html'">Back to Home</button>
@@ -68,6 +77,7 @@
             <input type="submit" value="Create Repository" id="create_repo_btn">
             <p>Where to clone this repo will be asked after creation.</p>
         </form>
+        <div id="result" role="status" aria-live="polite" hidden></div>
         </div>
 
         <script>
@@ -76,8 +86,11 @@
                 const repoName = document.getElementById('repo_name').value;
                 const repoDesc = document.getElementById('repo_desc').value;
                 const repoVis = document.getElementById('repo_vis').value;
+                const resultElement = document.getElementById('result');
+                const submitButton = document.getElementById('create_repo_btn');
                 
-                document.getElementById('create_repo_btn').disabled = true; // Disable the button to prevent multiple submissions
+                submitButton.disabled = true; // Disable the button to prevent multiple submissions
+                resultElement.hidden = true;
 
                 // Send the data to the server using fetch
                 try {
@@ -91,16 +104,29 @@
                             repo_desc: repoDesc,
                             visibility: repoVis
                         })
-                    }).json();
-                    if (!response.ok) {
-                        alert("Error creating repository: " + response.error);
+                    });
+                    const data = await response.json();
+                    resultElement.hidden = false;
+
+                    if (response.status === 207 && data.repo_created) {
+                        resultElement.className = 'warning';
+                        resultElement.textContent = `Repository created, but cloning failed.\nRepository URL: ${data.repo_url}\nClone location: ${data.clone_path}\n${data.clone_error || ''}`;
+                    } else if (!response.ok) {
+                        resultElement.className = 'error';
+                        resultElement.textContent = `Repository was not created: ${data.error || 'Unknown error'}`;
+                    } else {
+                        resultElement.className = 'success';
+                        resultElement.textContent = `Repository created and cloned successfully.\nRepository URL: ${data.repo_url}\nClone location: ${data.clone_path}`;
+                        document.getElementById('repo_name').value = '';
+                        document.getElementById('repo_desc').value = '';
                     }
                 } catch (error) {
                     console.error("Error creating repository:", error);
+                    resultElement.hidden = false;
+                    resultElement.className = 'error';
+                    resultElement.textContent = `Request failed; repository creation is unknown: ${error.message}`;
                 } finally {
-                    document.getElementById('repo_name').value = '';
-                    document.getElementById('repo_desc').value = '';
-                    document.getElementById('create_repo_btn').disabled = false;
+                    submitButton.disabled = false;
                 }
             }
             document.querySelector('form').addEventListener('submit', handleFormSubmit);
