@@ -26,11 +26,17 @@
             }     
             return response.json();
         }
-        async function loadCommits() {
-            const path = document.getElementById("path").value;
-            const list = document.getElementById("commits");
+    async function loadCommits() {
+        const path = document.getElementById("path").value;
+        const list = document.getElementById("commits");
+        const status = document.getElementById("status");
 
-            const data = await gitRequest("commits", { repo_path: path });
+        status.textContent = "Loading commits...";
+
+        try {
+            const data = await gitRequest("commits", {
+                repo_path: path
+            });
 
             list.replaceChildren();
 
@@ -45,7 +51,14 @@
 
                 list.appendChild(button);
             });
+
+            status.textContent = "Commits loaded";
+
+        } catch (error) {
+            status.textContent = error.message;
+            console.error(error);
         }
+    }
 
         async function selectCommit(path, commit) {
             const data = await gitRequest("preview", {

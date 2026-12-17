@@ -60,7 +60,7 @@
             <input id="title" placeholder="Title">
 
             <textarea id="essay" placeholder="Paste your essay || Not needed!"></textarea>
-            <button onclick="generate()">Generate Document</button>
+            <button type="button" onclick="generate()">Generate Document</button>
         </form>
         <pre id="output"></pre>
         <script>
@@ -90,12 +90,12 @@
                     localStorage.setItem("course", course);
                 }
 
-                let output = "";
+                let output = `\n\n\n\n${title}\n`;
                 if (format == "mla") {
                     output += `${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
                 }
                 if (format == "apa") {
-                    output += `${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
+                   output += `&emsp;${studentName}\n${course}\n${teacher}\n${date}`
                 }
                 if (format == "chicago") {
                     output += `${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
