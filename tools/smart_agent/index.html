@@ -1,14 +1,27 @@
 <html>
     <head>
         <title>StarCrawler</title>
+        <style>
+            * { box-sizing: border-box; }
+            body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f5f5f5; color: #222; font: 16px system-ui, sans-serif; }
+            body > * { width: min(520px, calc(100% - 32px)); }
+            h1 { margin-bottom: 8px; }
+            p { color: #666; line-height: 1.5; }
+            input, textarea { width: 100%; margin: 8px 0; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
+            textarea { min-height: 120px; resize: vertical; }
+            button { padding: 10px 16px; border: 0; border-radius: 8px; background: #222; color: white; cursor: pointer; }
+
+            #output { white-space: pre-wrap; color: #555; }
+        </style>
     </head>
     <body>
+        <button onclick="window.location.href='../../index.html'"><-Back</button>
         <h1>StarCrawler</h1>
-        <p>StarCrawler is not enabled in v1. A future version would send webpage text to OpenAI for analysis.</p>
-        <input id="uri" type="url" placeholder="Website URL" disabled>
+        <p>Ask a question about a webpage. The webpage text will be sent to OpenAI after you confirm.</p>
+        <input id="uri" type="url" placeholder="Website URL" required>
 
-        <textarea id="questions" placeholder="What do you want to know or unsure about?" disabled></textarea>
-        <button disabled>Analyze unavailable</button>
+        <textarea id="questions" placeholder="What do you want to know or unsure about?" required></textarea>
+        <button onclick="analyze()">Analyze</button>
         <pre id="output"></pre>
 
         <script>

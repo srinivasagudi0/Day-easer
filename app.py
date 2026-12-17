@@ -255,7 +255,21 @@ def crawl_web():
     if request.headers.get("Origin") != "http://localhost:3000":
         return {"error": "Forbidden"}, 403
     
-    return {"error": "StarCrawler is not enabled in v1. It would send webpage text to OpenAI."}, 503
+    data = request.get_json(silent=True) or {}
+    url = data.get("url", "")
+    question = data.get("question", "").strip()
+    if not url.startswith(("https://", "http://")):
+        return {"error": "Enter a valid http:// or https:// webpage URL."}, 400
+    if not question:
+        return {"error": "Enter a question about the webpage."}, 400
+    if crawl_page is None:
+        return {"error": "Playwright is missing. Run: pip install playwright && playwright install chromium"}, 503
+    try:
+        return {"answer": crawl_page(url, question)}
+    except RuntimeError as error:
+        return {"error": str(error)}, 503
+    except Exception as error:
+        return {"error": f"Could not analyze this webpage: {error}"}, 500
 
 if __name__ == '__main__':
     app.run(host=os.environ.get('DAYEASER_HOST', '127.0.0.1'), port=int(os.environ.get('DAYEASER_PORT', '5000')))

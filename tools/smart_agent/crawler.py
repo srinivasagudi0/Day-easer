@@ -1,7 +1,12 @@
-from playwright.sync_api import sync_playwright
+try:
+    from playwright.sync_api import sync_playwright
+except ModuleNotFoundError:
+    sync_playwright = None
 from ai import ask_ai
 
 def crawl_page(url, question):
+    if sync_playwright is None:
+        raise RuntimeError("Playwright is missing. Run: pip install playwright && playwright install chromium")
     try:
         playwright = sync_playwright()
         browser = playwright.start().chromium.launch(headless=True)
