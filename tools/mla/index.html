@@ -3,6 +3,9 @@
         <title>MLA Formatter</title>
     </head>
     <style>
+        #output {
+            color: white;
+        }
         body {
             min-height: 100vh;
             background-color: black;
@@ -90,15 +93,12 @@
                     localStorage.setItem("course", course);
                 }
 
-                let output = `\n\n\n\n${title}\n`;
-                if (format == "mla") {
-                    output += `${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
-                }
-                if (format == "apa") {
-                   output += `&emsp;${studentName}\n${course}\n${teacher}\n${date}`
-                }
-                if (format == "chicago") {
-                    output += `${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
+                let output = "";
+
+                if (format === "mla" || format === "chicago") {
+                    output = `\n\n\n\n${title}\n${studentName}\n${teacher}\n${course}\n${date}\n\n${title}\n\n${essay}`;
+                } else if (format === "apa") {
+                    output = `\n\n\n\n${title}\n    ${studentName}\n${course}\n${teacher}\n${date}\n\n${essay}`;
                 }
 
                 result.textContent = output;
